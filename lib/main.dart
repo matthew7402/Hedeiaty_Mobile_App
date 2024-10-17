@@ -1,44 +1,21 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
+class Friend {
+  String Name;
+  String image;
+  int Expected_events;
+
+  Friend(this.Name, this.image, this.Expected_events);
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
+void main() {
+  runApp(MaterialApp(
+    home: MyHomePage(title: 'Hedeiaty'),
+  ));
 }
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
-
   final String title;
 
   @override
@@ -46,52 +23,46 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-  List<String> items = [
-    "Item 1",
-    "Item 2",
-    "Item 3",
-    "Item 4",
-    "Item 5",
+  List<Friend> items = [
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
+    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5)
   ];
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: Text("Hediaty home page", style: TextStyle(color: Colors.red)), // Simplified title
+        title: Text("Hedeiatyy home page", style: TextStyle(color: Colors.red)),
         actions: [
           IconButton(
             icon: Icon(Icons.search),
             onPressed: () {
-              print("Settings Icon Pressed");
+              print("Search Icon Pressed");
             },
           ),
         ],
       ),
-      body: Column(
+      body: Column( // Use Column to stack widgets vertically
         children: [
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Text(
-                  'You have pushed the button this many times:',
-                ),
-                Text(
-                  '$_counter', // Display the actual counter value
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ],
+          // Text Button positioned at the top
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                // Action when the button is pressed
+                print('Create Your Own Event List');
+              },
+              child: Text('Create Your Own Event List'),
             ),
           ),
+          // Expanded to fill remaining space with ListView
           Expanded(
             child: ListView.builder(
               itemCount: items.length,
@@ -110,20 +81,39 @@ class _MyHomePageState extends State<MyHomePage> {
                       ),
                     ],
                   ),
-                  child: Text(
-                    items[index],
-                    style: TextStyle(fontSize: 18),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 50.0, // Adjust the radius as needed
+                        backgroundImage: NetworkImage(
+                          items[index].image, // Replace with your image URL
+                        ),
+                      ),
+                      SizedBox(width: 20), // Adjust the width as needed for spacing
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start, // Align text to the start
+                        mainAxisAlignment: MainAxisAlignment.center, // Center vertically in the row
+                        children: [
+                          TextButton(
+                            onPressed: () { print("el esm etdas 3aleh"); },
+                            child: Text(items[index].Name,
+                              style: TextStyle(fontSize: 25),)
+
+                          ),
+                          SizedBox(height: 5), // Add some space between name and event number
+                          Text(
+                            " No. of events ${items[index].Expected_events.toString()}",
+                            style: TextStyle(fontSize: 17, color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
