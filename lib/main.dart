@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'Gift_page.dart'; // Import the Events class
+import 'event_page.dart'; // Import the EventsPage
 
 class Friend {
-  String Name;
+  String name;
   String image;
-  int Expected_events;
+  int expectedEvents;
 
-  Friend(this.Name, this.image, this.Expected_events);
+  Friend(this.name, this.image, this.expectedEvents);
 }
 
 void main() {
@@ -25,14 +27,66 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   List<Friend> items = [
     Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5),
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 5)
+    // Add more friends as needed
   ];
+
+  void _addFriendDialog() {
+    String name = '';
+    String image = '';
+    String eventCount = '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Add New Friend'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: InputDecoration(labelText: 'Name'),
+                onChanged: (value) {
+                  name = value;
+                },
+              ),
+              TextField(
+                decoration: InputDecoration(labelText: 'Image URL'),
+                onChanged: (value) {
+                  image = value;
+                },
+              ),
+              TextField(
+                decoration: InputDecoration(labelText: 'Expected Events'),
+                onChanged: (value) {
+                  eventCount = value;
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                if (name.isNotEmpty && image.isNotEmpty && eventCount.isNotEmpty) {
+                  int events = int.tryParse(eventCount) ?? 0; // Convert event count to integer
+                  setState(() {
+                    items.add(Friend(name, image, events));
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+              child: Text('Add'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,20 +103,17 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ],
       ),
-      body: Column( // Use Column to stack widgets vertically
+      body: Column(
         children: [
-          // Text Button positioned at the top
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                // Action when the button is pressed
                 print('Create Your Own Event List');
               },
               child: Text('Create Your Own Event List'),
             ),
           ),
-          // Expanded to fill remaining space with ListView
           Expanded(
             child: ListView.builder(
               itemCount: items.length,
@@ -84,25 +135,28 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 50.0, // Adjust the radius as needed
+                        radius: 50.0,
                         backgroundImage: NetworkImage(
-                          items[index].image, // Replace with your image URL
+                          items[index].image,
                         ),
                       ),
-                      SizedBox(width: 20), // Adjust the width as needed for spacing
+                      SizedBox(width: 20),
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.start, // Align text to the start
-                        mainAxisAlignment: MainAxisAlignment.center, // Center vertically in the row
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           TextButton(
-                            onPressed: () { print("el esm etdas 3aleh"); },
-                            child: Text(items[index].Name,
-                              style: TextStyle(fontSize: 25),)
-
+                            onPressed: () {
+                              print("el esm etdas 3aleh");
+                            },
+                            child: Text(
+                              items[index].name,
+                              style: TextStyle(fontSize: 25),
+                            ),
                           ),
-                          SizedBox(height: 5), // Add some space between name and event number
+                          SizedBox(height: 5),
                           Text(
-                            " No. of events ${items[index].Expected_events.toString()}",
+                            " No. of events ${items[index].expectedEvents.toString()}",
                             style: TextStyle(fontSize: 17, color: Colors.red),
                           ),
                         ],
@@ -114,6 +168,35 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addFriendDialog, // Call the dialog function
+        backgroundColor: Colors.lightBlue,
+        child: Icon(Icons.add),
+      ),
+      bottomNavigationBar: BottomAppBar(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => EventsPage()),
+                );
+              },
+              child: Text('Go to Events Page'),
+            ),ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => GiftsPage()),
+                );
+              },
+              child: Text('Go to Gifts Page'),
+            ),
+          ],
+        ),
       ),
     );
   }
