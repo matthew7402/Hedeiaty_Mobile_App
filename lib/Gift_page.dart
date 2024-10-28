@@ -55,7 +55,6 @@ class _GiftsPageState extends State<GiftsPage> {
     String category = index != null ? GiftList[index].Category : '';
     bool pledged = index != null ? GiftList[index].Pledged : false;
 
-    // Local variable to hold the current pledge status
     bool? _isPledged = pledged;
 
     showDialog(
@@ -169,31 +168,58 @@ class _GiftsPageState extends State<GiftsPage> {
           ),
         ],
       ),
-      body: Column( // Use a Column to stack the container and ListView
+      body: Column(
         children: [
           Container(
             padding: EdgeInsets.all(16.0),
-            color: Colors.blueAccent,
+            width: 300,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
+              color: Colors.blueAccent,),
+
             child: Column(
+
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Event Details',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 8.0),
-                Text(
-                  'Name: Sample Gift Name',
-                  style: TextStyle(color: Colors.white),
+                Row(
+                  children: [
+                    Text(
+                      'Name: ',
+                      style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'Surprise Party',
+                      style: TextStyle(color: Colors.black),
+                    ),
+                  ],
+                ),Row(
+                  children: [
+                    Text(
+                      'Category: ',
+                      style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'Birthday',
+                      style: TextStyle(color: Colors.black),
+                    ),
+                  ],
+                ),Row(
+                  children: [
+                    Text(
+                      'Status: ',
+                      style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'Upcoming',
+                      style: TextStyle(color: Colors.black),
+                    ),
+                  ],
                 ),
-                Text(
-                  'Category: Sample Category',
-                  style: TextStyle(color: Colors.white),
-                ),
-                Text(
-                  'Status: Sample Status',
-                  style: TextStyle(color: Colors.white),
-                ),
+
               ],
             ),
           ),

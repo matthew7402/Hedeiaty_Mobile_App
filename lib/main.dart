@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'Gift_page.dart'; // Import the Events class
 import 'event_page.dart'; // Import the EventsPage
-
+import 'event_page_f.dart'; // Import the EventsPage
+import 'Profile_page.dart';
 class Friend {
   String name;
   String image;
@@ -26,8 +27,12 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   List<Friend> items = [
-    Friend("7amada", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    // Add more friends as needed
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
+    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
   ];
 
   void _addFriendDialog() {
@@ -109,8 +114,10 @@ class _MyHomePageState extends State<MyHomePage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                print('Create Your Own Event List');
-              },
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => EventsPage()),
+                );              },
               child: Text('Create Your Own Event List'),
             ),
           ),
@@ -147,8 +154,10 @@ class _MyHomePageState extends State<MyHomePage> {
                         children: [
                           TextButton(
                             onPressed: () {
-                              print("el esm etdas 3aleh");
-                            },
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => EventsPageF()),
+                              );                                        },
                             child: Text(
                               items[index].name,
                               style: TextStyle(fontSize: 25),
@@ -175,29 +184,29 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Icon(Icons.add),
       ),
       bottomNavigationBar: BottomAppBar(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => EventsPage()),
-                );
-              },
-              child: Text('Go to Events Page'),
-            ),ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => GiftsPage()),
-                );
-              },
-              child: Text('Go to Gifts Page'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+
+              Flexible(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => ProfilePage()),
+                    );
+                  },
+                  child: Text('Go to Profile Page'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+
+
     );
   }
 }

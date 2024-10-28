@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'events.dart'; // Import the Events class
+import 'Gift_page.dart'; // Import your EventDetailPage
 
 class EventsPage extends StatefulWidget {
   @override
@@ -7,7 +8,12 @@ class EventsPage extends StatefulWidget {
 }
 
 class _EventsPageState extends State<EventsPage> {
-  List<Events> eventList = []; // List of events
+  List<Events> eventList = [Events("Surprise Party", "Upcoming", "Birthday"),
+    Events("Surprise Party", "Upcoming", "Birthday"),
+    Events("Surprise Party", "Upcoming", "Birthday"),
+    Events("Surprise Party", "Upcoming", "Birthday"),
+    Events("Surprise Party", "Upcoming", "Birthday"),
+    Events("Surprise Party", "Upcoming", "Birthday"),]; // List of events
 
   // Sorting criteria
   String? sortBy;
@@ -141,6 +147,16 @@ class _EventsPageState extends State<EventsPage> {
                   ),
                 ],
               ),
+              onTap: () {
+                // Navigate to EventDetailPage on tap
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => GiftsPage()
+                    ),
+                  )
+                ;
+              },
             ),
           );
         },
