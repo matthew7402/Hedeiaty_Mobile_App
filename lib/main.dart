@@ -1,44 +1,59 @@
-import 'package:flutter/material.dart';
-import 'Gift_page.dart'; // Import the Events class
-import 'event_page.dart'; // Import the EventsPage
-import 'event_page_f.dart'; // Import the EventsPage
-import 'Profile_page.dart';
-class Friend {
-  String name;
-  String image;
-  int expectedEvents;
+import 'dart:convert';
 
-  Friend(this.name, this.image, this.expectedEvents);
-}
+import 'package:flutter/material.dart';
+import 'Gift_page.dart';
+import 'event_page.dart';
+import 'event_page_f.dart';
+import 'Profile_page.dart';
+import 'SignUp.dart';
+import 'Sign in.dart';
+import 'DatabaseClass.dart';
+import 'Friend.dart';
 
 void main() {
   runApp(MaterialApp(
-    home: MyHomePage(title: 'Hedeiaty'),
+    home: SignInPage(),
+    //home: UserFormPage(),
   ));
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-  final String title;
+  MyHomePage({super.key,  required this.friend});
+
+  Friend friend;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  List<Friend> items = [
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-    Friend("Cristiano", "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*", 3),
-  ];
+  final DatabaseClass databaseee = DatabaseClass();
+  @override
+  void initState() {
+    super.initState();
+    _getFriends(); // Fetch the friends when the page loads
+  }
 
+  List<Friend> items =[];
+  Future<void> _getFriends() async {
+    List<int> friendsIDs = await widget.friend.getFriendIds(databaseee) as List<int>;
+    for (int friendId in friendsIDs) {
+      // Create the Friend object for each friendId
+      Friend? friend = await Friend.CreateByID(friendId, databaseee);
+
+      // If the Friend object is not null, add it to the list
+      if (friend != null) {
+        setState(() {
+          items.add(friend); // Update the UI after adding the friend
+        });
+      }
+    }
+  }
   void _addFriendDialog() {
     String name = '';
     String image = '';
     String eventCount = '';
+    String number = '';
 
     showDialog(
       context: context,
@@ -65,20 +80,32 @@ class _MyHomePageState extends State<MyHomePage> {
                 onChanged: (value) {
                   eventCount = value;
                 },
+              ),TextField(
+                decoration: InputDecoration(labelText: 'Phone Number'),
+                onChanged: (value) {
+                  number = value;
+                },
               ),
             ],
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                if (name.isNotEmpty && image.isNotEmpty && eventCount.isNotEmpty) {
+              onPressed: () async {
+                /*if (name.isNotEmpty && image.isNotEmpty && eventCount.isNotEmpty) {
                   int events = int.tryParse(eventCount) ?? 0; // Convert event count to integer
                   setState(() {
                     items.add(Friend(name, image, events));
                   });
                   Navigator.of(context).pop();
+                }*/
+                if (number.isNotEmpty ){
+                  int id1= widget.friend.id;
+                  int? id2= await Friend.GetByPhone(number, databaseee) ;
+                  Friend.AddFriend(id1,id2, databaseee);
+
                 }
               },
+
               child: Text('Add'),
             ),
             TextButton(
@@ -95,10 +122,15 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    //_getFriends();
+    print("Friend ARE::::");
+    print(items);
     return Scaffold(
       appBar: AppBar(
+        title: Text("Welcome, ${widget.friend.name}"),
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.black,
-        title: Text("Hedeiatyy home page", style: TextStyle(color: Colors.red)),
+        //title: Text("Hedeiatyy home page", style: TextStyle(color: Colors.red)),
         actions: [
           IconButton(
             icon: Icon(Icons.search),
@@ -116,7 +148,7 @@ class _MyHomePageState extends State<MyHomePage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EventsPage()),
+                  MaterialPageRoute(builder: (context) => EventsPage(f: widget.friend,)),
                 );              },
               child: Text('Create Your Own Event List'),
             ),
@@ -143,8 +175,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     children: [
                       CircleAvatar(
                         radius: 50.0,
-                        backgroundImage: NetworkImage(
-                          items[index].image,
+                        backgroundImage: MemoryImage(
+                          base64Decode(items[index].encodedImage),
                         ),
                       ),
                       SizedBox(width: 20),
@@ -153,21 +185,23 @@ class _MyHomePageState extends State<MyHomePage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => EventsPageF()),
-                              );                                        },
+                            onPressed: () {}
+                              //Navigator.push(
+                              //  context,
+                              //  MaterialPageRoute(builder: (context) => EventsPageF()),
+                              //);
+                              // },
+                              ,
                             child: Text(
                               items[index].name,
                               style: TextStyle(fontSize: 25),
                             ),
                           ),
                           SizedBox(height: 5),
-                          Text(
+                          /*Text(
                             " No. of events ${items[index].expectedEvents.toString()}",
                             style: TextStyle(fontSize: 17, color: Colors.red),
-                          ),
+                          ),*/
                         ],
                       ),
                     ],
@@ -176,10 +210,11 @@ class _MyHomePageState extends State<MyHomePage> {
               },
             ),
           ),
+
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _addFriendDialog, // Call the dialog function
+        onPressed: _addFriendDialog,
         backgroundColor: Colors.lightBlue,
         child: Icon(Icons.add),
       ),
@@ -195,7 +230,9 @@ class _MyHomePageState extends State<MyHomePage> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => ProfilePage()),
+                      MaterialPageRoute(
+                        builder: (context) => ProfilePage(friend: widget.friend!),
+                      ),
                     );
                   },
                   child: Text('Go to Profile Page'),

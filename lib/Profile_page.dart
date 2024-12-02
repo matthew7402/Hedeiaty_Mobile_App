@@ -1,10 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'Gift_page.dart';
 import 'event_page.dart';
 import 'MyPledgedGifts.dart';
+import 'Friend.dart';
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
-
+  ProfilePage({super.key ,required this.friend});
+  Friend friend;
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -27,8 +30,8 @@ class _ProfilePageState extends State<ProfilePage> {
             children:[
               CircleAvatar(
                 radius: 150.0,
-                backgroundImage: NetworkImage(
-                  "https://hips.hearstapps.com/hmg-prod/images/cristiano-ronaldo-of-portugal-reacts-as-he-looks-on-during-news-photo-1725633476.jpg?crop=0.666xw:1.00xh;0.180xw,0&resize=640:*",
+                backgroundImage: MemoryImage(
+                  base64Decode(widget.friend.encodedImage)
                 ),
               ),
             ],
@@ -74,7 +77,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      'Cristiano Ronaldo',
+                      widget.friend.name,
                       style: TextStyle(color: Colors.black),
                     ),
                   ],
@@ -87,7 +90,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      '01000000000',
+                      widget.friend.phone,
                       style: TextStyle(color: Colors.black),
                     ),
                   ],
@@ -100,7 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: TextStyle(color: Colors.white,fontSize: 20,fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      'abcdefgh@gmail.com',
+                      widget.friend.email,
                       style: TextStyle(color: Colors.black),
                     ),
                   ],
@@ -116,7 +119,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => EventsPage()),
+                      MaterialPageRoute(builder: (context) => EventsPage(f: widget.friend,)),
                     );
                   },
                   child: Text('Events'),

@@ -1,0 +1,105 @@
+import 'DatabaseClass.dart';
+class Friend {
+  int id;
+  String name;
+  String email;
+  String preferences;
+  String password;
+  String phone;
+  String encodedImage;
+
+  //String
+  //int expectedEvents;
+
+  Friend(this.id,this.name, this.email, this.preferences,this.password,this.phone,this.encodedImage);
+  static Future<Friend?> CreateByID(int id, DatabaseClass database) async {
+    String sql = '''SELECT * FROM User WHERE ID = $id''';
+
+    List<Map<String, dynamic>> result = await database.readData(sql);
+
+    if (result.isNotEmpty) {
+      // Extract data for the first row
+      Map<String, dynamic> row = result.first;
+
+      // Create and return a Friend object
+      return Friend(
+        row['ID'],
+        row['NAME'],
+        row['EMAIL'],
+        row['PREFERENCES'],
+        row['PASSWORD'],
+        row['PHONENUMBER'],
+        row['IMAGE'],
+      );
+    } else {
+      // If no user is found, return null
+      return null;
+    }
+  }
+  static Future<int> GetByPhone(String S,DatabaseClass database) async{
+    String sql = '''SELECT * FROM User WHERE PHONENUMBER = '$S' ''';
+
+    List<Map<String, dynamic>> result = await database.readData(sql);
+    if (result.isNotEmpty) {
+      // Extract data for the first row
+      Map<String, dynamic> row = result.first;
+
+      // Create and return a Friend object
+      return
+        row['ID'];
+    }
+
+    return 99;
+  }
+
+  static Future<void> AddFriend(int id1, int id2, DatabaseClass database) async {
+
+    String sql1 = '''
+      INSERT INTO Friend (USERID, FRIENDID) 
+      VALUES ($id1, $id2);
+    ''';
+
+    String sql2 = '''
+      INSERT INTO Friend (USERID, FRIENDID) 
+      VALUES ($id2, $id1);
+    ''';
+
+    try {
+      // Execute the first query and get the result
+      int response1 = await database.insertData(sql1);
+      print('Insertion result for $id1 -> $id2: $response1');
+
+      // Execute the second query and get the result
+      int response2 = await database.insertData(sql2);
+      print('Insertion result for $id2 -> $id1: $response2');
+
+      // Log success
+      if (response1 > 0 && response2 > 0) {
+        print('Friendship successfully added between $id1 and $id2');
+      } else {
+        print('Failed to add friendship between $id1 and $id2');
+      }
+    } catch (e) {
+      print('Error adding friendship: $e');
+    }
+  }
+  Future<List<int>> getFriendIds(DatabaseClass database) async {
+    // Access the database
+    int userId=id;
+    // SQL query to get all FRIENDIDs for the given USERID
+    String sql = '''SELECT FRIENDID FROM Friend WHERE USERID = $userId''';
+
+    // Execute the query
+    List<Map<String, dynamic>> result = await database.readData(sql);
+
+    // Extract FRIENDID from each result row and return as a list of ints
+    List<int> friendIds = [];
+    for (var row in result) {
+      friendIds.add(row['FRIENDID'] as int);  // Add each FRIENDID to the list
+    }
+
+    return friendIds;  // Return the list of FRIENDIDs
+  }
+
+
+}

@@ -60,7 +60,7 @@ class _PledgedState extends State<Pledged> {
                           ),
                           SizedBox(height: 5),
                           Text(
-                            "Friend: Messi", // Hardcoded friend name
+                            "Friend: Messi",
                             style: TextStyle(fontSize: 17, color: Colors.blue),
                           ),
                         ],
