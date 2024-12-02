@@ -99,10 +99,12 @@ class _MyHomePageState extends State<MyHomePage> {
                   Navigator.of(context).pop();
                 }*/
                 if (number.isNotEmpty ){
-                  int id1= widget.friend.id;
-                  int? id2= await Friend.GetByPhone(number, databaseee) ;
-                  Friend.AddFriend(id1,id2, databaseee);
 
+                  setState(() async {
+                    int id1= widget.friend.id;
+                    int? id2= await Friend.GetByPhone(number, databaseee) ;
+                    Friend.AddFriend(id1,id2, databaseee);
+                  });
                 }
               },
 
@@ -185,13 +187,13 @@ class _MyHomePageState extends State<MyHomePage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           TextButton(
-                            onPressed: () {}
-                              //Navigator.push(
-                              //  context,
-                              //  MaterialPageRoute(builder: (context) => EventsPageF()),
-                              //);
-                              // },
-                              ,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => EventsPageF(f: items[index],)),
+                                );
+                               },
+
                             child: Text(
                               items[index].name,
                               style: TextStyle(fontSize: 25),

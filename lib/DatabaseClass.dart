@@ -23,7 +23,7 @@ class DatabaseClass{
       'PREFERENCES' TEXT NOT NULL,
       'PHONENUMBER' TEXT NOT NULL,
       'PASSWORD' TEXT NOT NULL,
-      'IMAGE' TEXT NOT NULL)''');
+      'IMAGE' TEXT)''');
       //print("DATABASE CREATEDDDD");
       db.execute('''CREATE TABLE IF NOT EXISTS 'Friend' (
         'USERID' Integer NOT NULL,
@@ -35,7 +35,7 @@ class DatabaseClass{
       name TEXT NOT NULL,
       date TEXT NOT NULL,
       location TEXT NOT NULL,
-      description TEXT,
+      description TEXT NOT NULL,
       userID INTEGER NOT NULL
     )
   ''');

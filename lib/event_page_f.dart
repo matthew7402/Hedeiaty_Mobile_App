@@ -1,19 +1,43 @@
-/*import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'events.dart'; // Import the Events class
 import 'Gift_page_f.dart'; // Import your EventDetailPage
-
+import 'Friend.dart';
 class EventsPageF extends StatefulWidget {
+  EventsPageF({required this.f});
+
+  Friend f;
   @override
   _EventsPageState createState() => _EventsPageState();
 }
 
 class _EventsPageState extends State<EventsPageF> {
-  List<Events> eventList = [Events("Surprise Party", "Upcoming", "Birthday"),
+  List<Events> eventList = [];
+
+  void initState() {
+    super.initState();
+    _loadEvents(); // Load events from the database
+  }
+
+  void _loadEvents() async {
+    try {
+      // Fetch events from the database using the static function in Events class
+      eventList = await Events.getEvents(widget.f.id);
+      setState(() {
+        eventList = eventList; // Populate the list with fetched events
+      });
+      //eventList.add(Events(1, "Birthday Party", DateTime(2024, 12, 5), "New York", "Celebrate with friends and family", widget.f.id));
+    } catch (e) {
+      // Handle errors appropriately
+      print('Error loading events: $e');
+    }
+  }
+  /*List<Events> eventList = [Events("Surprise Party", "Upcoming", "Birthday"),
     Events("Surprise Party", "Upcoming", "Birthday"),
     Events("Surprise Party", "Upcoming", "Birthday"),
     Events("Surprise Party", "Upcoming", "Birthday"),
     Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),];
+    Events("Surprise Party", "Upcoming", "Birthday"),];*/
   String? sortBy;
 
 
@@ -22,7 +46,7 @@ class _EventsPageState extends State<EventsPageF> {
   @override
   Widget build(BuildContext context) {
     // Sorting the list based on selected criteria
-    if (sortBy != null) {
+   /* if (sortBy != null) {
       eventList.sort((a, b) {
         switch (sortBy) {
           case 'name':
@@ -35,7 +59,7 @@ class _EventsPageState extends State<EventsPageF> {
             return 0;
         }
       });
-    }
+    }*/
 
     return Scaffold(
       appBar: AppBar(
@@ -55,28 +79,18 @@ class _EventsPageState extends State<EventsPageF> {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: eventList.length,
-        itemBuilder: (context, index) {
-          return Card(
-            margin: EdgeInsets.all(8.0),
-            child: ListTile(
-              title: Text(eventList[index].Name),
-              subtitle: Text('Status: ${eventList[index].status} - Category: ${eventList[index].Category}'),
+        body: ListView.builder(
+          itemCount: eventList.length,
+          itemBuilder: (context, index) {
+            return ListTile(
+              title: TextButton(onPressed: () {
 
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => GiftsPageF()
-                  ),
-                )
-                ;
-              },
-            ),
-          );
-        },
-      ),
+              }, child: Text(eventList[index].Name),),
+              subtitle: Text('${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)} - ${eventList[index].description}'),
+
+            );
+          },
+        )
     );
   }
-}*/
+}
