@@ -14,8 +14,12 @@ class DatabaseClass{
     //await mydeletedatabase();
     String mypath = await getDatabasesPath();
     String path =join(mypath,"MyDataBases.db");
-    Database mydb = await openDatabase(path,version: versionn,
+
+    Database mydb =
+    await openDatabase(path,version: versionn,
+
     onCreate:(db,versionn) async{
+      await db.execute('PRAGMA foreign_keys = ON');
       db.execute('''CREATE TABLE IF NOT EXISTS 'User' 
       ('ID' Integer NOT NULL PRIMARY KEY AUTOINCREMENT,
       'NAME' TEXT NOT NULL,
@@ -38,8 +42,27 @@ class DatabaseClass{
       description TEXT NOT NULL,
       userID INTEGER NOT NULL
     )
+  ''');db.execute('''
+      CREATE TABLE Gifts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      category TEXT NOT NULL,
+      price INTEGER NOT NULL,
+      status BOOLEAN NOT NULL,
+       FOREIGN KEY (eventID) REFERENCES Events(id) ON DELETE CASCADE,
+      pledgedID INTEGER,
+      img TEXT
+    )
   ''');
-    });
+
+      // - Gifts (ID, name, description, category, price, status, event ID)
+    },
+      onOpen: (db) async {
+      // Ensure foreign keys are enabled when the database is opened
+      await db.execute('PRAGMA foreign_keys = ON');
+      print("Database opened with foreign keys enabled.");
+    },);
     return mydb;
   }
   Future<List<Map<String, dynamic>>> readData(String SQL) async {

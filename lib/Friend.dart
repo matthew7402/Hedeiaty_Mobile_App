@@ -36,6 +36,25 @@ class Friend {
       return null;
     }
   }
+  Future<void> updateUser() async {
+    final DatabaseClass database = DatabaseClass();
+    String sql = '''
+      UPDATE User 
+      SET NAME = '$name', EMAIL = '$email', PREFERENCES = '$preferences', PHONENUMBER = '$phone', IMAGE = '$encodedImage'
+      WHERE id = $id;
+    ''';
+
+    try {
+      int response = await database.updateData(sql);
+      if (response > 0) {
+        print('Event with id $id successfully updated');
+      } else {
+        print('Failed to update event with id $id');
+      }
+    } catch (e) {
+      print('Error updating event: $e');
+    }
+  }
   static Future<int> GetByPhone(String S,DatabaseClass database) async{
     String sql = '''SELECT * FROM User WHERE PHONENUMBER = '$S' ''';
 

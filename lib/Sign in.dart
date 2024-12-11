@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
 import 'main.dart';
+import 'SignUp.dart';
 
 class SignInPage extends StatefulWidget {
   @override
@@ -75,7 +76,19 @@ class _SignInPageState extends State<SignInPage> {
             ElevatedButton(
               onPressed: signIn,
               child: Text("Sign In"),
+            ),ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => UserFormPage(),
+                  ),
+                );
+              },
+              child: Text("Sign up"),
             ),
+
+
           ],
         ),
       ),

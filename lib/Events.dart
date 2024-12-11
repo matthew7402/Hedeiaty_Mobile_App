@@ -51,7 +51,7 @@ class Events{
         );
       }).toList();
     } catch (e) {
-      print('Error fetching events: $e');
+      print('Error fetching eventssss: $e');
       return []; // Return an empty list in case of an error
     }
   }

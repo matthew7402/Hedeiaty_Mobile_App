@@ -190,7 +190,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             onPressed: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (context) => EventsPageF(f: items[index],)),
+                                MaterialPageRoute(builder: (context) => EventsPageF(f: items[index], User: widget.friend,)),
                                 );
                                },
 

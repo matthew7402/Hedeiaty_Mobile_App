@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'events.dart'; // Import the Events class
+import 'GiftdetailsF.dart';
+import 'Events.dart';
 import 'Gift_page_f.dart'; // Import your EventDetailPage
 import 'Friend.dart';
+import 'Gift_page_f.dart';
 class EventsPageF extends StatefulWidget {
-  EventsPageF({required this.f});
+  EventsPageF({required this.f,required this.User});
 
   Friend f;
+  Friend User;
   @override
   _EventsPageState createState() => _EventsPageState();
 }
@@ -83,9 +86,11 @@ class _EventsPageState extends State<EventsPageF> {
           itemCount: eventList.length,
           itemBuilder: (context, index) {
             return ListTile(
-              title: TextButton(onPressed: () {
-
-              }, child: Text(eventList[index].Name),),
+              title: TextButton(onPressed: () {Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => GiftsPageF(e: eventList[index], User: widget.User,)),
+              );; },
+                   child: Text(eventList[index].Name),),
               subtitle: Text('${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)} - ${eventList[index].description}'),
 
             );

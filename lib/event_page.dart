@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Import the intl package
+import 'package:project/Gift_page.dart';
+import 'package:project/Gifts.dart';
 import 'dart:convert';
 import 'Events.dart';
 import 'Friend.dart';
@@ -185,7 +187,12 @@ class _EventsPageState extends State<EventsPage> {
           return ListTile(
             title: TextButton(onPressed: () {
 
-            }, child: Text(eventList[index].Name),),
+            }, child: TextButton(onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => GiftsPage(e: eventList[index],)),
+              );
+            }, child: Text(eventList[index].Name ),),),
             subtitle: Text('${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
