@@ -1,4 +1,6 @@
 import 'DatabaseClass.dart';
+//import 'firebase_sync.dart';
+
 class Friend {
   int id;
   String name;
@@ -118,6 +120,31 @@ class Friend {
     }
 
     return friendIds;  // Return the list of FRIENDIDs
+  }
+  static Future<List<Map<String, dynamic>>> signIn(String mail,String password) async {
+    final DatabaseClass database = DatabaseClass();
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncFirebaseToLocal();
+
+      String sql = '''
+        SELECT * FROM User WHERE PASSWORD = '$password' AND EMAIL ='$mail' ''';
+
+      List<Map<String, dynamic>> result = await database.readData(sql);
+    if (result.isNotEmpty) {
+      // If sign-in is successful
+      print("Sign-in successful!");
+
+      // Call the sync function
+      print("Data synchronized to Firebase after sign-in.");
+    } else {
+      // If sign-in fails
+      print("Sign-in failed. Invalid credentials.");
+    }
+
+    return result;
+      return result;
+
+
   }
 
 

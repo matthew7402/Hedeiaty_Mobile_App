@@ -64,7 +64,7 @@ class _SignInPageState extends State<SignInPage> {
           children: [
             TextField(
               controller: phoneController,
-              decoration: InputDecoration(labelText: "EMAIL"),
+              decoration: InputDecoration(labelText: "Email"),
               //keyboardType: TextInputType.phone,
             ),
             TextField(
@@ -73,10 +73,40 @@ class _SignInPageState extends State<SignInPage> {
               obscureText: true,
             ),
             SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: signIn,
-              child: Text("Sign In"),
-            ),ElevatedButton(
+          ElevatedButton(
+            onPressed: () async {
+              try {
+                List<Map<String, dynamic>> result = await Friend.signIn(
+                  phoneController.text.trim(),
+                  passwordController.text.trim(),
+                );
+
+                if (result.isNotEmpty) {
+                  int userId = result[0]['ID'];
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("User found with ID $userId")),
+
+                  );
+                  Friend? f = await Friend.CreateByID(userId, databaseee);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MyHomePage(friend: f!),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("User not found")),
+                  );
+                }
+              } catch (e) {
+                print("Error during sign-in: $e");
+                // Handle exceptions
+              }
+            },
+            child: Text("Sign In"),
+          )
+          ,ElevatedButton(
               onPressed: () {
                 Navigator.push(
                   context,

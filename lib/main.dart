@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'Gift_page.dart';
 import 'event_page.dart';
@@ -10,7 +10,11 @@ import 'Sign in.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+
+  );
   runApp(MaterialApp(
     home: SignInPage(),
     //home: UserFormPage(),
@@ -63,24 +67,7 @@ class _MyHomePageState extends State<MyHomePage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                decoration: InputDecoration(labelText: 'Name'),
-                onChanged: (value) {
-                  name = value;
-                },
-              ),
-              TextField(
-                decoration: InputDecoration(labelText: 'Image URL'),
-                onChanged: (value) {
-                  image = value;
-                },
-              ),
-              TextField(
-                decoration: InputDecoration(labelText: 'Expected Events'),
-                onChanged: (value) {
-                  eventCount = value;
-                },
-              ),TextField(
+             TextField(
                 decoration: InputDecoration(labelText: 'Phone Number'),
                 onChanged: (value) {
                   number = value;
@@ -90,26 +77,28 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
           actions: [
             TextButton(
-              onPressed: () async {
-                /*if (name.isNotEmpty && image.isNotEmpty && eventCount.isNotEmpty) {
-                  int events = int.tryParse(eventCount) ?? 0; // Convert event count to integer
-                  setState(() {
-                    items.add(Friend(name, image, events));
-                  });
-                  Navigator.of(context).pop();
-                }*/
-                if (number.isNotEmpty ){
+            onPressed: () async {
+            if (number.isNotEmpty) {
+                int id1 = widget.friend.id;
+                int? id2 = await Friend.GetByPhone(number, databaseee);
 
-                  setState(() async {
-                    int id1= widget.friend.id;
-                    int? id2= await Friend.GetByPhone(number, databaseee) ;
-                    Friend.AddFriend(id1,id2, databaseee);
-                  });
+                if (id2 != null) {
+                  await Friend.AddFriend(id1, id2, databaseee);
+
+              // Fetch the new list of friends after adding the friend
+                  Friend? newFriend = await Friend.CreateByID(id2, databaseee);
+
+                  if (newFriend != null) {
+                    setState(() {
+                      items.add(newFriend); // Update the list
+                    });
+                  }
                 }
-              },
-
-              child: Text('Add'),
-            ),
+            Navigator.of(context).pop(); // Close the dialog
+          }
+        },
+        child: Text('Add'),
+        ),
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();

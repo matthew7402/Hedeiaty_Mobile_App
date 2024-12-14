@@ -38,6 +38,8 @@ dependencies:
   sqflite: any
   image_picker: any
   intl: any
+  firebase_core: any
+  firebase_database: any
 
 dev_dependencies:
   flutter_test:

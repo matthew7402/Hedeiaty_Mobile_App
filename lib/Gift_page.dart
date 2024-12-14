@@ -118,22 +118,7 @@ class _GiftsPageState extends State<GiftsPage> {
                       decoration: InputDecoration(labelText: 'Price'),
                       keyboardType: TextInputType.number,
                     ),
-                    ListTile(
-                      title: Text('Pledged'),
-                      leading: Radio<bool>(
-                        value: true,
-                        groupValue: isPledged,
-                        onChanged: (value) => setState(() => isPledged = true),
-                      ),
-                    ),
-                    ListTile(
-                      title: Text('Not Pledged'),
-                      leading: Radio<bool>(
-                        value: false,
-                        groupValue: isPledged,
-                        onChanged: (value) => setState(() => isPledged = false),
-                      ),
-                    ),
+
                     if (imageBase64 != null)
                       Image.memory(
                         base64Decode(imageBase64!),
