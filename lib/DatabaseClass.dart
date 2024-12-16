@@ -15,7 +15,7 @@ class DatabaseClass{
 
 
   initialize() async{
-    //await mydeletedatabase();
+    await mydeletedatabase();
     String mypath = await getDatabasesPath();
     String path =join(mypath,"MyDataBases.db");
 
@@ -34,9 +34,11 @@ class DatabaseClass{
       'IMAGE' TEXT)''');
       //print("DATABASE CREATEDDDD");
       db.execute('''CREATE TABLE IF NOT EXISTS 'Friend' (
-        'USERID' Integer NOT NULL,
-        'FRIENDID' Integer NOT NULL
+      'id' TEXT NOT NULL PRIMARY KEY,
+          'USERID' Integer NOT NULL,
+          'FRIENDID' Integer NOT NULL
       )''');
+
       db.execute('''
       CREATE TABLE Events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -71,6 +73,8 @@ class DatabaseClass{
     return mydb;
   }
   Future<List<Map<String, dynamic>>> readData(String SQL) async {
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncFirebaseToLocal();
     Database? mydata = await Mydatabase;
     var response = await mydata!.rawQuery(SQL);
     print ("ANA HENAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA WEL RAD");
@@ -84,6 +88,8 @@ class DatabaseClass{
   insertData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawInsert(SQL);
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncLocalToFirebase();
     print(response);
     return response;
   }
@@ -109,17 +115,22 @@ class DatabaseClass{
         'IMAGE': encodedImage,
       },
     );
-
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncLocalToFirebase();
     return id; // Return the ID of the inserted record
   }
   updateData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawUpdate(SQL);
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncLocalToFirebase();
     return response;
   }
   deleteData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawDelete(SQL);
+    final FirebaseSync firebaseSync = FirebaseSync();
+    await firebaseSync.syncLocalToFirebase();
     return response;
   }
   Future<void> mydeletedatabase() async {
@@ -164,11 +175,23 @@ class FirebaseSync {
   Future<void> uploadTable(String tableName, List<Map<String, dynamic>> data) async {
     try {
       for (var record in data) {
-        print("ay 7aga");
-        // Push the data to the Firebase Realtime Database under the given table name
-        await _database.child(tableName).push().set(record);
-        print("ay 7agten");
+        String idKey;
+
+        // Handle unique key logic per table
+        if (record.containsKey('ID')) {
+          // For tables with a direct ID column
+          idKey = record['ID'].toString();
+        } else if (record.containsKey('id')) {
+          // For tables with a lowercase 'id' column
+          idKey = record['id'].toString();
+        } else {
+          throw Exception('No unique identifier found for table $tableName');
+        }
+
+        // Push data to Firebase under the unique ID key
+        await _database.child(tableName).child(idKey).set(record);
       }
+
       print("$tableName data uploaded successfully!");
     } catch (e) {
       print("Error uploading data to $tableName: $e");
@@ -208,15 +231,32 @@ class FirebaseSync {
       // Sync 'User' table
       DataSnapshot userSnapshot = await _database.child('User').get();
       if (userSnapshot.exists) {
-        Map<dynamic, dynamic> users = userSnapshot.value as Map<dynamic, dynamic>;
-        for (var key in users.keys) {
-          var user = users[key];
-          String sql = '''
-          INSERT OR REPLACE INTO User (ID, NAME, EMAIL, PREFERENCES, PHONENUMBER, PASSWORD, IMAGE)
-          VALUES (${user['ID']}, '${user['NAME']}', '${user['EMAIL']}', '${user['PREFERENCES']}', 
-                  '${user['PHONENUMBER']}', '${user['PASSWORD']}', '${user['IMAGE']}')
+        final value = userSnapshot.value;
+        if (value is List) {
+          for (var user in value) {
+            if (user != null && user is Map<dynamic, dynamic>) {
+              var userData = Map<String, dynamic>.from(user); // Ensure proper typing
+              String sql = '''
+        INSERT OR REPLACE INTO User (ID, NAME, EMAIL, PREFERENCES, PHONENUMBER, PASSWORD, IMAGE)
+        VALUES (${userData['ID']}, '${userData['NAME']}', '${userData['EMAIL']}', '${userData['PREFERENCES']}', 
+                '${userData['PHONENUMBER']}', '${userData['PASSWORD']}', '${userData['IMAGE']}')
         ''';
-          await localDb.insertData(sql);
+              await localDb.insertData(sql);
+            }
+          }
+        } else if (value is Map) {
+          // Original code for map structure
+          for (var key in value.keys) {
+            var user = Map<String, dynamic>.from(value[key]);
+            String sql = '''
+      INSERT OR REPLACE INTO User (ID, NAME, EMAIL, PREFERENCES, PHONENUMBER, PASSWORD, IMAGE)
+      VALUES (${user['ID']}, '${user['NAME']}', '${user['EMAIL']}', '${user['PREFERENCES']}', 
+              '${user['PHONENUMBER']}', '${user['PASSWORD']}', '${user['IMAGE']}')
+      ''';
+            await localDb.insertData(sql);
+          }
+        } else {
+          throw Exception("Unexpected data type for 'User' table: ${value.runtimeType}");
         }
         print("'User' table synchronized!");
       }
@@ -224,50 +264,126 @@ class FirebaseSync {
       // Sync 'Friend' table
       DataSnapshot friendSnapshot = await _database.child('Friend').get();
       if (friendSnapshot.exists) {
-        Map<dynamic, dynamic> friends = friendSnapshot.value as Map<dynamic, dynamic>;
-        for (var key in friends.keys) {
-          var friend = friends[key];
-          String sql = '''
-          INSERT OR REPLACE INTO Friend (USERID, FRIENDID)
-          VALUES (${friend['USERID']}, ${friend['FRIENDID']})
+        final value = friendSnapshot.value;
+
+        if (value is List) {
+          // Handle the case where 'Friend' table is stored as a List
+          for (var friend in value) {
+            if (friend != null && friend is Map<dynamic, dynamic>) {
+              var friendData = Map<String, dynamic>.from(friend); // Ensure proper typing
+
+              // Concatenate USERID and FRIENDID to create the 'id' field
+              String idKey = '${friendData['USERID']}-${friendData['FRIENDID']}';
+
+              String sql = '''
+          INSERT OR REPLACE INTO Friend (id, USERID, FRIENDID)
+          VALUES ('$idKey', ${friendData['USERID']}, ${friendData['FRIENDID']})
         ''';
-          await localDb.insertData(sql);
+              await localDb.insertData(sql);
+            }
+          }
+        } else if (value is Map) {
+          // Original logic for Map structure
+          for (var key in value.keys) {
+            var friend = Map<String, dynamic>.from(value[key]);
+
+            // Concatenate USERID and FRIENDID to create the 'id' field
+            String idKey = '${friend['USERID']}-${friend['FRIENDID']}';
+
+            String sql = '''
+        INSERT OR REPLACE INTO Friend (id, USERID, FRIENDID)
+        VALUES ('$idKey', ${friend['USERID']}, ${friend['FRIENDID']})
+      ''';
+            await localDb.insertData(sql);
+          }
+        } else {
+          // Unexpected data type error
+          throw Exception("Unexpected data type for 'Friend' table: ${value.runtimeType}");
         }
+
         print("'Friend' table synchronized!");
       }
+
 
       // Sync 'Events' table
       DataSnapshot eventsSnapshot = await _database.child('Events').get();
       if (eventsSnapshot.exists) {
-        Map<dynamic, dynamic> events = eventsSnapshot.value as Map<dynamic, dynamic>;
-        for (var key in events.keys) {
-          var event = events[key];
-          String sql = '''
-          INSERT OR REPLACE INTO Events (id, name, date, location, description, userID)
-          VALUES (${event['id']}, '${event['name']}', '${event['date']}', '${event['location']}',
-                  '${event['description']}', ${event['userID']})
+        final value = eventsSnapshot.value;
+
+        if (value is List) {
+          // Handle the case where 'Events' table is stored as a List
+          for (var event in value) {
+            if (event != null && event is Map<dynamic, dynamic>) {
+              var eventData = Map<String, dynamic>.from(event); // Ensure proper typing
+              String sql = '''
+        INSERT OR REPLACE INTO Events (id, name, date, location, description, userID)
+        VALUES (${eventData['id']}, '${eventData['name']}', '${eventData['date']}', '${eventData['location']}',
+                '${eventData['description']}', ${eventData['userID']})
         ''';
-          await localDb.insertData(sql);
+              await localDb.insertData(sql);
+            }
+          }
+        } else if (value is Map) {
+          // Original logic for Map structure
+          for (var key in value.keys) {
+            var event = Map<String, dynamic>.from(value[key]);
+            String sql = '''
+      INSERT OR REPLACE INTO Events (id, name, date, location, description, userID)
+      VALUES (${event['id']}, '${event['name']}', '${event['date']}', '${event['location']}',
+              '${event['description']}', ${event['userID']})
+      ''';
+            await localDb.insertData(sql);
+          }
+        } else {
+          // Unexpected data type error
+          throw Exception("Unexpected data type for 'Events' table: ${value.runtimeType}");
         }
+
         print("'Events' table synchronized!");
       }
-// Sync 'Gifts' table
+
+      // Sync 'Gifts' table
       DataSnapshot giftsSnapshot = await _database.child('Gifts').get();
       if (giftsSnapshot.exists) {
-        Map<dynamic, dynamic> gifts = giftsSnapshot.value as Map<dynamic, dynamic>;
-        for (var key in gifts.keys) {
-          var gift = gifts[key];
+        final value = giftsSnapshot.value;
 
-          // Safely convert status to boolean
-          bool status = gift['status'] is bool ? gift['status'] : gift['status'] == 1;
+        if (value is List) {
+          // Handle the case where 'Gifts' table is stored as a List
+          for (var gift in value) {
+            if (gift != null && gift is Map<dynamic, dynamic>) {
+              var giftData = Map<String, dynamic>.from(gift); // Ensure proper typing
 
-          String sql = '''
+              // Safely convert status to boolean
+              bool status = giftData['status'] is bool ? giftData['status'] : giftData['status'] == 1;
+
+              String sql = '''
+        INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status, eventID, pledgedID, img)
+        VALUES (${giftData['id']}, '${giftData['name']}', '${giftData['description']}', '${giftData['category']}',
+                ${giftData['price']}, ${status ? 1 : 0}, ${giftData['eventID']}, ${giftData['pledgedID']}, '${giftData['img']}')
+        ''';
+              await localDb.insertData(sql);
+            }
+          }
+        } else if (value is Map) {
+          // Original logic for Map structure
+          for (var key in value.keys) {
+            var gift = Map<String, dynamic>.from(value[key]);
+
+            // Safely convert status to boolean
+            bool status = gift['status'] is bool ? gift['status'] : gift['status'] == 1;
+
+            String sql = '''
       INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status, eventID, pledgedID, img)
       VALUES (${gift['id']}, '${gift['name']}', '${gift['description']}', '${gift['category']}',
               ${gift['price']}, ${status ? 1 : 0}, ${gift['eventID']}, ${gift['pledgedID']}, '${gift['img']}')
-    ''';
-          await localDb.insertData(sql);
+      ''';
+            await localDb.insertData(sql);
+          }
+        } else {
+          // Unexpected data type error
+          throw Exception("Unexpected data type for 'Gifts' table: ${value.runtimeType}");
         }
+
         print("'Gifts' table synchronized!");
       }
 
@@ -276,6 +392,7 @@ class FirebaseSync {
       print("Error during Firebase to local synchronization: $e");
     }
   }
+
 
 
 }

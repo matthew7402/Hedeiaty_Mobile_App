@@ -74,15 +74,16 @@ class Friend {
   }
 
   static Future<void> AddFriend(int id1, int id2, DatabaseClass database) async {
-
+    String compositekey1='$id1-$id2';
+    String compositekey2='$id2-$id1';
     String sql1 = '''
-      INSERT INTO Friend (USERID, FRIENDID) 
-      VALUES ($id1, $id2);
+      INSERT INTO Friend (id,USERID, FRIENDID) 
+      VALUES ('$compositekey1',$id1, $id2);
     ''';
 
     String sql2 = '''
-      INSERT INTO Friend (USERID, FRIENDID) 
-      VALUES ($id2, $id1);
+      INSERT INTO Friend (id,USERID, FRIENDID) 
+      VALUES ('$compositekey2',$id2, $id1);
     ''';
 
     try {
