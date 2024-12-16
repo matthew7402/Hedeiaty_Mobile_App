@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'Gift_page.dart';
@@ -215,18 +216,37 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-
               Flexible(
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ProfilePage(friend: widget.friend!),
+                        builder: (context) => ProfilePage(friend: widget.friend),
                       ),
                     );
                   },
                   child: Text('Go to Profile Page'),
+                ),
+              ),
+              SizedBox(width: 8), // Add some spacing
+              Flexible(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    try {
+                      await FirebaseAuth.instance.signOut(); // Sign out from Firebase
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => SignInPage()),
+                            (route) => false, // Remove all routes
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error signing out: $e')),
+                      );
+                    }
+                  },
+                  child: Text('Sign Out'),
                 ),
               ),
             ],

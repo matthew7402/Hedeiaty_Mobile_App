@@ -19,9 +19,9 @@ class _ProfilePageState extends State<ProfilePage> {
   void _showEditDialog() {
     TextEditingController nameController = TextEditingController(text: widget.friend.name);
     TextEditingController phoneController = TextEditingController(text: widget.friend.phone);
-    TextEditingController emailController = TextEditingController(text: widget.friend.email);
+    //TextEditingController emailController = TextEditingController(text: widget.friend.email);
     TextEditingController preferencesController = TextEditingController(text: widget.friend.preferences);
-    TextEditingController passwordController = TextEditingController(text: widget.friend.password);
+    //TextEditingController passwordController = TextEditingController(text: widget.friend.password);
 
     showDialog(
       context: context,
@@ -50,12 +50,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 SizedBox(height: 10),
                 // Email field
-                TextField(
+                /*TextField(
                   controller: emailController,
                   decoration: InputDecoration(
                     labelText: 'Email',
                   ),
-                ),
+                ),*/
                 SizedBox(height: 10),
                 // Preferences field
                 TextField(
@@ -66,13 +66,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 SizedBox(height: 10),
                 // Password field
-                TextField(
+                /*TextField(
                   controller: passwordController,
                   decoration: InputDecoration(
                     labelText: 'Password',
                   ),
                   obscureText: true, // Mask the password
-                ),
+                ),*/
               ],
             ),
           ),
@@ -89,9 +89,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 setState(() {
                   widget.friend.name = nameController.text;
                   widget.friend.phone = phoneController.text;
-                  widget.friend.email = emailController.text;
+                  //widget.friend.email = emailController.text;
                   widget.friend.preferences = preferencesController.text;
-                  widget.friend.password = passwordController.text;
+                  //widget.friend.password = passwordController.text;
                 });
 
                 // Call the updateUser function to update the database
@@ -219,7 +219,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   SizedBox(height: 10),
                   Row(
-                    children: [
+                    /*children: [
                       Text(
                         'Email: ',
                         style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
@@ -228,7 +228,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         widget.friend.email,
                         style: TextStyle(color: Colors.black),
                       ),
-                    ],
+                    ],*/
                   ),
                   SizedBox(height: 10),
                   Row(
@@ -246,14 +246,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   SizedBox(height: 10),
                   Row(
                     children: [
-                      Text(
+                      /*Text(
                         'Password: ',
                         style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         widget.friend.password,
                         style: TextStyle(color: Colors.black),
-                      ),
+                      ),*/
                     ],
                   ),
                 ],

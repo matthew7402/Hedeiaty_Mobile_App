@@ -25,17 +25,17 @@ class DatabaseClass{
     onCreate:(db,versionn) async{
       await db.execute('PRAGMA foreign_keys = ON');
       db.execute('''CREATE TABLE IF NOT EXISTS 'User' 
-      ('ID' Integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+      ('ID' Integer NOT NULL PRIMARY KEY,
       'NAME' TEXT NOT NULL,
-      'EMAIL' TEXT NOT NULL,
       'PREFERENCES' TEXT NOT NULL,
       'PHONENUMBER' TEXT NOT NULL,
-      'PASSWORD' TEXT NOT NULL,
-      'IMAGE' TEXT)''');
+      'IMAGE' TEXT
+      )''');
+
       //print("DATABASE CREATEDDDD");
       db.execute('''CREATE TABLE IF NOT EXISTS 'Friend' (
       'id' TEXT NOT NULL PRIMARY KEY,
-          'USERID' Integer NOT NULL,
+          'USERID' Integer NOT NULL,  
           'FRIENDID' Integer NOT NULL
       )''');
 
@@ -94,11 +94,10 @@ class DatabaseClass{
     return response;
   }
   Future<int> insertDataa({
+    required int firebaseUID,
     required String name,
-    required String email,
     required String preferences,
     required String phone,
-    required String password,
     required String encodedImage,
   }) async {
     Database? mydata = await Mydatabase;
@@ -107,11 +106,10 @@ class DatabaseClass{
     int id = await mydata!.insert(
       'User',
       {
+        'ID' : firebaseUID,
         'NAME': name,
-        'EMAIL': email,
         'PREFERENCES': preferences,
         'PHONENUMBER': phone,
-        'PASSWORD': password,
         'IMAGE': encodedImage,
       },
     );
@@ -236,11 +234,11 @@ class FirebaseSync {
           for (var user in value) {
             if (user != null && user is Map<dynamic, dynamic>) {
               var userData = Map<String, dynamic>.from(user); // Ensure proper typing
-              String sql = '''
-        INSERT OR REPLACE INTO User (ID, NAME, EMAIL, PREFERENCES, PHONENUMBER, PASSWORD, IMAGE)
-        VALUES (${userData['ID']}, '${userData['NAME']}', '${userData['EMAIL']}', '${userData['PREFERENCES']}', 
-                '${userData['PHONENUMBER']}', '${userData['PASSWORD']}', '${userData['IMAGE']}')
-        ''';
+              String sql ='''
+      INSERT OR REPLACE INTO User (ID, NAME, PREFERENCES, PHONENUMBER, IMAGE)
+      VALUES (${user['ID']}, '${user['NAME']}', '${user['PREFERENCES']}', 
+              '${user['PHONENUMBER']}',  '${user['IMAGE']}')
+      ''';
               await localDb.insertData(sql);
             }
           }
@@ -249,9 +247,9 @@ class FirebaseSync {
           for (var key in value.keys) {
             var user = Map<String, dynamic>.from(value[key]);
             String sql = '''
-      INSERT OR REPLACE INTO User (ID, NAME, EMAIL, PREFERENCES, PHONENUMBER, PASSWORD, IMAGE)
-      VALUES (${user['ID']}, '${user['NAME']}', '${user['EMAIL']}', '${user['PREFERENCES']}', 
-              '${user['PHONENUMBER']}', '${user['PASSWORD']}', '${user['IMAGE']}')
+      INSERT OR REPLACE INTO User (ID, NAME, PREFERENCES, PHONENUMBER, IMAGE)
+      VALUES (${user['ID']}, '${user['NAME']}', '${user['PREFERENCES']}', 
+              '${user['PHONENUMBER']}',  '${user['IMAGE']}')
       ''';
             await localDb.insertData(sql);
           }

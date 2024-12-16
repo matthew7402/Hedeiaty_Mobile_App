@@ -40,6 +40,7 @@ dependencies:
   intl: any
   firebase_core: any
   firebase_database: any
+  firebase_auth: any
 
 dev_dependencies:
   flutter_test:

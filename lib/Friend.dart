@@ -4,18 +4,18 @@ import 'DatabaseClass.dart';
 class Friend {
   int id;
   String name;
-  String email;
+  //String email;
   String preferences;
-  String password;
+  //String password;
   String phone;
   String encodedImage;
 
   //String
   //int expectedEvents;
 
-  Friend(this.id,this.name, this.email, this.preferences,this.password,this.phone,this.encodedImage);
+  Friend(this.id,this.name, this.preferences,this.phone,this.encodedImage);
   static Future<Friend?> CreateByID(int id, DatabaseClass database) async {
-    String sql = '''SELECT * FROM User WHERE ID = $id''';
+    String sql = '''SELECT * FROM User WHERE ID = $id ''';
 
     List<Map<String, dynamic>> result = await database.readData(sql);
 
@@ -27,9 +27,7 @@ class Friend {
       return Friend(
         row['ID'],
         row['NAME'],
-        row['EMAIL'],
         row['PREFERENCES'],
-        row['PASSWORD'],
         row['PHONENUMBER'],
         row['IMAGE'],
       );
@@ -42,7 +40,7 @@ class Friend {
     final DatabaseClass database = DatabaseClass();
     String sql = '''
       UPDATE User 
-      SET NAME = '$name', EMAIL = '$email', PREFERENCES = '$preferences', PHONENUMBER = '$phone', IMAGE = '$encodedImage'
+      SET NAME = '$name',  PREFERENCES = '$preferences', PHONENUMBER = '$phone', IMAGE = '$encodedImage'
       WHERE id = $id;
     ''';
 
@@ -109,7 +107,7 @@ class Friend {
     // Access the database
     int userId=id;
     // SQL query to get all FRIENDIDs for the given USERID
-    String sql = '''SELECT FRIENDID FROM Friend WHERE USERID = $userId''';
+    String sql = '''SELECT FRIENDID FROM Friend WHERE USERID = '$userId' ''';
 
     // Execute the query
     List<Map<String, dynamic>> result = await database.readData(sql);
@@ -122,7 +120,7 @@ class Friend {
 
     return friendIds;  // Return the list of FRIENDIDs
   }
-  static Future<List<Map<String, dynamic>>> signIn(String mail,String password) async {
+  /*static Future<List<Map<String, dynamic>>> signIn(String mail,String password) async {
     final DatabaseClass database = DatabaseClass();
     final FirebaseSync firebaseSync = FirebaseSync();
     await firebaseSync.syncFirebaseToLocal();
@@ -147,6 +145,6 @@ class Friend {
 
 
   }
-
+*/
 
 }

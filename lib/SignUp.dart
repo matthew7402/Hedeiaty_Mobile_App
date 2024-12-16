@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'DatabaseClass.dart';
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class UserFormPage extends StatefulWidget {
   @override
@@ -10,21 +11,21 @@ class UserFormPage extends StatefulWidget {
 }
 
 class _UserFormPageState extends State<UserFormPage> {
+  final FirebaseAuth _auth = FirebaseAuth.instance; // Firebase Auth Instance
   final DatabaseClass databaseee = DatabaseClass();
   String? encodedImage;
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController preferencesController = TextEditingController();
-  final TextEditingController phoneController = TextEditingController(); // New
-  final TextEditingController passwordController = TextEditingController(); // New
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
-  File? selectedImage; // Store the selected image file
+  File? selectedImage;
 
-  // Pick an image from the gallery
   Future<String> encodeImageToBase64(File imageFile) async {
-    final bytes = await imageFile.readAsBytes(); // Convert image to bytes
-    return base64Encode(bytes); // Encode bytes to Base64 string
+    final bytes = await imageFile.readAsBytes();
+    return base64Encode(bytes);
   }
 
   Future<void> pickImage() async {
@@ -37,35 +38,53 @@ class _UserFormPageState extends State<UserFormPage> {
 
       setState(() {
         selectedImage = imageFile;
-        encodedImage = base64Image; // Store the encoded image
+        encodedImage = base64Image;
       });
     }
   }
 
-  void insertUser() async {
+  void signUp() async {
     String name = nameController.text.trim();
-    String email = emailController.text.trim();
     String preferences = preferencesController.text.trim();
+    String email = emailController.text.trim();
     String phone = phoneController.text.trim();
     String password = passwordController.text.trim();
 
-    if (name.isNotEmpty && email.isNotEmpty && preferences.isNotEmpty && phone.isNotEmpty && password.isNotEmpty && encodedImage != null) {
-      // Call the insertData method from the DatabaseClass to insert the user
-      int id = await databaseee.insertDataa(
-        name: name,
-        email: email,
-        preferences: preferences,
-        phone: phone,
-        password: password,
-        encodedImage: encodedImage!,
-      );
-      print("Encoded Image: $encodedImage");
+    if (name.isNotEmpty &&
+        preferences.isNotEmpty &&
+        phone.isNotEmpty &&
+        password.isNotEmpty &&
+        email.isNotEmpty &&
+        encodedImage != null) {
+      try {
+        // Create user in Firebase Auth
+        UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
 
-      if (id > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("User added successfully with ID $id")));
-        clearFields();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to add user")));
+        String firebaseUID = userCredential.user!.uid; // Firebase UID
+        int hashedID = firebaseUID.hashCode; // Convert UID to integer hash code
+
+        // Insert the user data into the local database
+        int id = await databaseee.insertDataa(
+          firebaseUID: hashedID,
+          name: name,
+          preferences: preferences,
+          phone: phone,
+          encodedImage: encodedImage!,
+        );
+
+        if (id > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("User added successfully with Firebase ID Hash $hashedID")),
+          );
+          clearFields();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to add user")));
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Sign-Up Error: $e")));
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("All fields, including a photo, are required")));
@@ -74,10 +93,10 @@ class _UserFormPageState extends State<UserFormPage> {
 
   void clearFields() {
     nameController.clear();
-    emailController.clear();
     preferencesController.clear();
-    phoneController.clear(); // New
-    passwordController.clear(); // New
+    phoneController.clear();
+    passwordController.clear();
+    emailController.clear();
     setState(() {
       selectedImage = null;
     });
@@ -87,7 +106,7 @@ class _UserFormPageState extends State<UserFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Add User"),
+        title: Text("Sign-Up"),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -99,27 +118,31 @@ class _UserFormPageState extends State<UserFormPage> {
                 decoration: InputDecoration(labelText: "Name"),
               ),
               TextField(
-                controller: emailController,
-                decoration: InputDecoration(labelText: "Email"),
-              ),
-              TextField(
                 controller: preferencesController,
                 decoration: InputDecoration(labelText: "Preferences"),
               ),
               TextField(
-                controller: phoneController, // New
-                decoration: InputDecoration(labelText: "Phone Number"), // New
-                keyboardType: TextInputType.phone, // Specific for phone numbers
+                controller: phoneController,
+                decoration: InputDecoration(labelText: "Phone Number"),
+                keyboardType: TextInputType.phone,
+              ),TextField(
+                controller: emailController,
+                decoration: InputDecoration(labelText: "Email"),
               ),
               TextField(
-                controller: passwordController, // New
-                decoration: InputDecoration(labelText: "Password"), // New
-                obscureText: true, // Hide the password input
+                controller: passwordController,
+                decoration: InputDecoration(labelText: "Password"),
+                obscureText: true,
               ),
               SizedBox(height: 20),
               selectedImage != null
                   ? Image.file(selectedImage!, height: 100, width: 100, fit: BoxFit.cover)
-                  : Container(height: 100, width: 100, color: Colors.grey, child: Icon(Icons.photo, size: 50)),
+                  : Container(
+                height: 100,
+                width: 100,
+                color: Colors.grey,
+                child: Icon(Icons.photo, size: 50),
+              ),
               TextButton.icon(
                 onPressed: pickImage,
                 icon: Icon(Icons.image),
@@ -127,8 +150,8 @@ class _UserFormPageState extends State<UserFormPage> {
               ),
               SizedBox(height: 20),
               ElevatedButton(
-                onPressed: insertUser,
-                child: Text("Create"),
+                onPressed: signUp,
+                child: Text("Sign Up"),
               ),
             ],
           ),
