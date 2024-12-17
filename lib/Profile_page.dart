@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
+import 'PledgedGifts.dart';
 
 class ProfilePage extends StatefulWidget {
   ProfilePage({super.key, required this.friend});
@@ -274,6 +275,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 Flexible(
                   child: ElevatedButton(
                     onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Pledgedgifts(friend: widget.friend),
+                        ),
+                      );
                       // Handle Pledged Gifts
                     },
                     child: Text('Pledged Gifts'),

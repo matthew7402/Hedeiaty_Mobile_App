@@ -7,16 +7,17 @@ class Gifts{
   String Category;
   int price;
   bool status;
+  bool published;
   int eventID;
   int pledgerID;
   String img;
-  Gifts(this.id,this.Name,this.description,this.Category,this.price,this.status,this.eventID,this.pledgerID,this.img);
-  static Future<void> AddGift(String Name, String Description, String category,int price,bool status,int eventID,int pledgerID, String img) async {
+  Gifts(this.id,this.Name,this.description,this.Category,this.price,this.status,this.published,this.eventID,this.pledgerID,this.img);
+  static Future<void> AddGift(String Name, String Description, String category,int price,bool status,bool published,int eventID,int pledgerID, String img) async {
     final DatabaseClass database = DatabaseClass();
 
     String sql1 = '''
-      INSERT INTO Gifts (name, description,category,price,status,eventID,pledgedID,img) 
-      VALUES ('$Name', '$Description','$category',$price,$status,$eventID,$pledgerID,'$img');
+      INSERT INTO Gifts (name, description,category,price,status,published,eventID,pledgedID,img) 
+      VALUES ('$Name', '$Description','$category',$price,$status,$published,$eventID,$pledgerID,'$img');
     ''';
 
     try {
@@ -50,7 +51,37 @@ class Gifts{
             row['description'],
             row['category'],
             row['price'],
-            row['status'] == 1, // Convert int to bool (1 -> true, 0 -> false)
+            row['status'] == 1,
+            row['published'] ==1,
+            row['eventID'],
+            row['pledgedID'],
+            row['img']
+        );
+      }).toList();
+    } catch (e) {
+      print('Error fetching Giftsss: $e');
+      return []; // Return an empty list in case of an error
+    }
+  }static Future<List<Gifts>> getPledgedGifts(int userid) async {
+    final DatabaseClass database = DatabaseClass();
+    String sql = '''
+    SELECT * FROM Gifts WHERE pledgedID = $userid;
+  ''';
+
+    try {
+      // Execute the query and get the results
+      List<Map<String, dynamic>> results = await database.readData(sql);
+
+      // Convert each result to a Gifts object
+      return results.map((row) {
+        return Gifts(
+            row['id'],
+            row['name'],
+            row['description'],
+            row['category'],
+            row['price'],
+            row['status'] == 1,
+            row['published'] ==1,
             row['eventID'],
             row['pledgedID'],
             row['img']
@@ -74,6 +105,7 @@ class Gifts{
       category = '$Category', 
       price = $price, 
       status = $status, 
+      published = $published,
       eventID = $eventID, 
       pledgedID = ${pledgerID ?? 'NULL'}, 
       img = '${img ?? ''}'

@@ -159,6 +159,42 @@ class _GiftDetailsState extends State<GiftdetailsF> {
                       },
                       child: Text('Pledge Gift'),
                     ),
+                  if (widget.gift.pledgerID==widget.User.id)
+                    ElevatedButton(
+                      onPressed: () async {
+                        try {
+                          // Set the gift status to true and update pledger ID
+                          setState(() {
+                            widget.gift.status = false;
+                            widget.gift.pledgerID = 0;
+                          });
+
+                          // Perform the database update
+                          await widget.gift.updateGift();
+
+                          // Show the SnackBar if the update is successful
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Gift Unpledged successfully!'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+
+                          print("Gift not unpledged! Button pressed.");
+                        } catch (e) {
+                          // Handle any errors that occur during the update
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Failed to unpledge gift. Please try again.'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          print("Error unpledging gift: $e");
+                        }
+                      },
+                      child: Text('Unpledge Gift'),
+                    ),
+
 
                 ],
               ),

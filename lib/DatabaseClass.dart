@@ -56,6 +56,7 @@ class DatabaseClass{
       category TEXT NOT NULL,
       price INTEGER NOT NULL,
       status BOOLEAN NOT NULL,
+      published BOOLEAN NOT NULL,
       eventID INTEGER NOT NULL,
       pledgedID INTEGER,
       img TEXT,
@@ -353,11 +354,12 @@ class FirebaseSync {
 
               // Safely convert status to boolean
               bool status = giftData['status'] is bool ? giftData['status'] : giftData['status'] == 1;
+              bool published = giftData['published'] is bool ? giftData['published'] : giftData['published'] == 1;
 
               String sql = '''
-        INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status, eventID, pledgedID, img)
+        INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status,published ,eventID, pledgedID, img)
         VALUES (${giftData['id']}, '${giftData['name']}', '${giftData['description']}', '${giftData['category']}',
-                ${giftData['price']}, ${status ? 1 : 0}, ${giftData['eventID']}, ${giftData['pledgedID']}, '${giftData['img']}')
+                ${giftData['price']}, ${status ? 1 : 0},${published ? 1 : 0}, ${giftData['eventID']}, ${giftData['pledgedID']}, '${giftData['img']}')
         ''';
               await localDb.insertData(sql);
             }

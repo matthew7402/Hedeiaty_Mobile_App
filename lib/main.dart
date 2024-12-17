@@ -149,58 +149,71 @@ class _MyHomePageState extends State<MyHomePage> {
             child: ListView.builder(
               itemCount: items.length,
               itemBuilder: (context, index) {
-                return Container(
-                  margin: EdgeInsets.all(8.0),
-                  padding: EdgeInsets.all(16.0),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[100],
-                    borderRadius: BorderRadius.circular(8.0),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        blurRadius: 5.0,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 50.0,
-                        backgroundImage: MemoryImage(
-                          base64Decode(items[index].encodedImage),
-                        ),
-                      ),
-                      SizedBox(width: 20),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => EventsPageF(f: items[index], User: widget.friend,)),
-                                );
-                               },
+                return FutureBuilder<int>(
+                  future: items[index].GetNumberEvents(DatabaseClass()), // Fetch upcoming events count
+                  builder: (context, snapshot) {
+                    // Handle different states of the future
+                    int upcomingEventsCount = snapshot.data ?? 0;
 
-                            child: Text(
-                              items[index].name,
-                              style: TextStyle(fontSize: 25),
-                            ),
+                    return Container(
+                      margin: EdgeInsets.all(8.0),
+                      padding: EdgeInsets.all(16.0),
+                      decoration: BoxDecoration(
+                        color: Colors.blue[100],
+                        borderRadius: BorderRadius.circular(8.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.5),
+                            blurRadius: 5.0,
+                            offset: Offset(0, 3),
                           ),
-                          SizedBox(height: 5),
-                          /*Text(
-                            " No. of events ${items[index].expectedEvents.toString()}",
-                            style: TextStyle(fontSize: 17, color: Colors.red),
-                          ),*/
                         ],
                       ),
-                    ],
-                  ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 50.0,
+                            backgroundImage: MemoryImage(
+                              base64Decode(items[index].encodedImage),
+                            ),
+                          ),
+                          SizedBox(width: 20),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => EventsPageF(
+                                        f: items[index],
+                                        User: widget.friend,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  items[index].name,
+                                  style: TextStyle(fontSize: 25),
+                                ),
+                              ),
+                              SizedBox(height: 5),
+                              Text(
+                                "Upcoming Events: ${snapshot.connectionState == ConnectionState.waiting ? 'Loading...' : upcomingEventsCount}",
+                                style: TextStyle(fontSize: 17, color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 );
               },
             ),
+
           ),
 
         ],

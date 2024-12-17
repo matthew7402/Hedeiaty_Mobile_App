@@ -35,9 +35,9 @@ class _GiftsPageState extends State<GiftsPage> {
   }
 
   // Add a new gift with image
-  void _addGift(String name, String description, String category, int price, bool isPledged, String? imageBase64) async {
+  void _addGift(String name, String description, String category, int price, bool isPledged, bool ispublished,String? imageBase64) async {
     try {
-      await Gifts.AddGift(name, description, category, price, false, widget.e.id, 0,imageBase64!);
+      await Gifts.AddGift(name, description, category, price, false, false,widget.e.id, 0,imageBase64!);
       _loadGifts();
     } catch (e) {
       print('Error adding gift: $e');
@@ -45,7 +45,7 @@ class _GiftsPageState extends State<GiftsPage> {
   }
 
   // Edit an existing gift
-  void _editGift(int index, String name, String description, String category, int price, bool isPledged, String? imageBase64) async {
+  void _editGift(int index, String name, String description, String category, int price, bool isPledged,bool ispublished ,String? imageBase64) async {
     try {
       giftList[index]
         ..Name = name
@@ -53,6 +53,7 @@ class _GiftsPageState extends State<GiftsPage> {
         ..Category = category
         ..price = price
         ..status = isPledged
+        ..published= ispublished
         ..img = imageBase64!;
 
       await giftList[index].updateGift();
@@ -151,6 +152,7 @@ class _GiftsPageState extends State<GiftsPage> {
                         categoryController.text,
                         int.tryParse(priceController.text) ?? 0,
                         isPledged,
+                        false,
                         imageBase64,
                       );
                     } else {
@@ -161,6 +163,7 @@ class _GiftsPageState extends State<GiftsPage> {
                         categoryController.text,
                         int.tryParse(priceController.text) ?? 0,
                         isPledged,
+                        false,
                         imageBase64,
                       );
                     }
@@ -238,7 +241,19 @@ class _GiftsPageState extends State<GiftsPage> {
                   ),
                   IconButton(
                     icon: Icon(Icons.delete),
-                    onPressed: () => _deleteGift(index),
+                    onPressed: () => giftList[index].status
+                        ? _showErrorDialog("Can't delete pledged gifts")
+                        : _showDialog(index: index),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.share),
+                    onPressed: () {
+                      if(!giftList[index].published){
+                        giftList[index].published=true; giftList[index].updateGift();}
+                      else{
+                        _showErrorDialog("Already Published");
+                      }
+                    }
                   ),
                 ],
               ),

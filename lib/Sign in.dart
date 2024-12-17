@@ -195,36 +195,43 @@ class _SignInPageState extends State<SignInPage> {
       appBar: AppBar(
         title: Text("Sign In"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: phoneController,
-              decoration: InputDecoration(labelText: "Email"),
-            ),
-            TextField(
-              controller: passwordController,
-              decoration: InputDecoration(labelText: "Password"),
-              obscureText: true,
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: signIn,
-              child: Text("Sign In"),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => UserFormPage(),
-                  ),
-                );
-              },
-              child: Text("Sign Up"),
-            ),
-          ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(
+                controller: phoneController,
+                decoration: InputDecoration(labelText: "Email"),
+              ),
+              TextField(
+                controller: passwordController,
+                decoration: InputDecoration(labelText: "Password"),
+                obscureText: true,
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: signIn,
+                child: Text("Sign In"),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => UserFormPage(),
+                    ),
+                  );
+                },
+                child: Text("Sign Up"),
+              ),
+              Image.asset(
+                'assets/logo.png',
+                width: 200,  // Width of the image
+                height: 200, // Height of the image
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -4,9 +4,7 @@ import 'DatabaseClass.dart';
 class Friend {
   int id;
   String name;
-  //String email;
   String preferences;
-  //String password;
   String phone;
   String encodedImage;
 
@@ -70,6 +68,27 @@ class Friend {
 
     return 99;
   }
+  Future<int> GetNumberEvents(DatabaseClass database) async {
+    // Get the current date and time
+    String now = DateTime.now().toIso8601String();
+
+    // SQL query to count only upcoming events for the user
+    String sql = '''
+    SELECT COUNT(*) as count 
+    FROM Events 
+    WHERE userID = '$id' AND date > '$now'
+  ''';
+
+    List<Map<String, dynamic>> result = await database.readData(sql);
+
+    if (result.isNotEmpty) {
+      // Extract the count of upcoming events
+      return result.first['count'] as int;
+    }
+
+    return 0; // Default to 0 if no events are found
+  }
+
 
   static Future<void> AddFriend(int id1, int id2, DatabaseClass database) async {
     String compositekey1='$id1-$id2';

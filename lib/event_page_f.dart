@@ -91,7 +91,7 @@ class _EventsPageState extends State<EventsPageF> {
                 MaterialPageRoute(builder: (context) => GiftsPageF(e: eventList[index], User: widget.User,)),
               );; },
                    child: Text(eventList[index].Name),),
-              subtitle: Text('${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)} - ${eventList[index].description}'),
+              subtitle: Text('${DateTime.now().isAfter(eventList[index].date) ? "Past" : "Upcoming"} - ''${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)} - ${eventList[index].description}'),
 
             );
           },
