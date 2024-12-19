@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'Gift_page.dart';
+import 'NotificationService.dart';
 import 'event_page.dart';
 import 'event_page_f.dart';
 import 'Profile_page.dart';
@@ -13,9 +14,14 @@ import 'Friend.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.initialize(); // Initialize notifications
+
   await Firebase.initializeApp(
 
   );
+  FirebaseSync firebaseSync = FirebaseSync();
+  await firebaseSync.syncFirebaseToLocal();
+  await firebaseSync.initializeFirebaseListeners();
   runApp(MaterialApp(
     home: SignInPage(),
     //home: UserFormPage(),
@@ -46,7 +52,6 @@ class _MyHomePageState extends State<MyHomePage> {
       // Create the Friend object for each friendId
       Friend? friend = await Friend.CreateByID(friendId, databaseee);
 
-      // If the Friend object is not null, add it to the list
       if (friend != null) {
         setState(() {
           items.add(friend); // Update the UI after adding the friend
@@ -80,6 +85,15 @@ class _MyHomePageState extends State<MyHomePage> {
             TextButton(
             onPressed: () async {
             if (number.isNotEmpty) {
+              bool alreadyFriend = items.any((friend) => friend.phone == number);
+              if(widget.friend.phone==number) ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Can not add yourself.')),
+              );
+
+              else if(alreadyFriend){ ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('This person is already your friend.')),
+              );}
+              else{
                 int id1 = widget.friend.id;
                 int? id2 = await Friend.GetByPhone(number, databaseee);
 
@@ -95,8 +109,10 @@ class _MyHomePageState extends State<MyHomePage> {
                     });
                   }
                 }
-            Navigator.of(context).pop(); // Close the dialog
-          }
+              Navigator.of(context).pop(); // Close the dialog
+              }
+            }
+
         },
         child: Text('Add'),
         ),
@@ -232,6 +248,11 @@ class _MyHomePageState extends State<MyHomePage> {
               Flexible(
                 child: ElevatedButton(
                   onPressed: () {
+                    NotificationService.showNotification(
+                      id: 0,
+                      title: "Test Notification",
+                      body: "This is a test notification",
+                    );
                     Navigator.push(
                       context,
                       MaterialPageRoute(

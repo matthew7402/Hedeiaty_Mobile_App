@@ -52,6 +52,9 @@ class Friend {
     } catch (e) {
       print('Error updating event: $e');
     }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> users = await database.getAllData('User');
+    await firebaseSync.deleteandupload('User', users);
   }
   static Future<int> GetByPhone(String S,DatabaseClass database) async{
     String sql = '''SELECT * FROM User WHERE PHONENUMBER = '$S' ''';
@@ -121,6 +124,9 @@ class Friend {
     } catch (e) {
       print('Error adding friendship: $e');
     }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> friends = await database.getAllData('Friend');
+    await firebaseSync.deleteandupload('Friend', friends);
   }
   Future<List<int>> getFriendIds(DatabaseClass database) async {
     // Access the database

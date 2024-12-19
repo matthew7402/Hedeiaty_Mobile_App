@@ -42,6 +42,9 @@ dependencies:
   firebase_core: any
   firebase_database: any
   firebase_auth: any
+  flutter_local_notifications: any  # Add this line for notifications
+  cloud_firestore: any
+
 
 dev_dependencies:
   flutter_test:

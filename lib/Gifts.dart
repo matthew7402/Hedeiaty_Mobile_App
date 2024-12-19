@@ -14,6 +14,7 @@ class Gifts{
   Gifts(this.id,this.Name,this.description,this.Category,this.price,this.status,this.published,this.eventID,this.pledgerID,this.img);
   static Future<void> AddGift(String Name, String Description, String category,int price,bool status,bool published,int eventID,int pledgerID, String img) async {
     final DatabaseClass database = DatabaseClass();
+    final FirebaseSync firebaseSync =FirebaseSync();
 
     String sql1 = '''
       INSERT INTO Gifts (name, description,category,price,status,published,eventID,pledgedID,img) 
@@ -32,6 +33,8 @@ class Gifts{
     } catch (e) {
       print('Error adding Gift: $e');
     }
+    List<Map<String, dynamic>> gifts = await database.getAllData('Gifts');
+    await firebaseSync.uploadTable('Gifts', gifts);
   }
   static Future<List<Gifts>> getGifts(int eventID) async {
     final DatabaseClass database = DatabaseClass();
@@ -122,10 +125,14 @@ class Gifts{
     } catch (e) {
       print('Error updating gift: $e');
     }
+    FirebaseSync firebaseSync=FirebaseSync();
+    List<Map<String, dynamic>> gifts = await database.getAllData('Gifts');
+    await firebaseSync.uploadTable('Gifts', gifts);
   }
 
   // Method to delete the current event from the database
   Future<void> deleteGift() async {
+    final FirebaseSync firebaseSync = FirebaseSync();
     final DatabaseClass database = DatabaseClass();
     String sql = '''
       DELETE FROM Gifts WHERE id = $id;
@@ -141,6 +148,9 @@ class Gifts{
     } catch (e) {
       print('Error deleting event: $e');
     }
+    List<Map<String, dynamic>> gifts = await database.getAllData('Gifts');
+    await firebaseSync.deleteandupload('Gifts', gifts);
   }
+
 
 }

@@ -74,8 +74,8 @@ class DatabaseClass{
     return mydb;
   }
   Future<List<Map<String, dynamic>>> readData(String SQL) async {
-    final FirebaseSync firebaseSync = FirebaseSync();
-    await firebaseSync.syncFirebaseToLocal();
+    //final FirebaseSync firebaseSync = FirebaseSync();
+    //await firebaseSync.syncFirebaseToLocal();
     Database? mydata = await Mydatabase;
     var response = await mydata!.rawQuery(SQL);
     print ("ANA HENAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA WEL RAD");
@@ -89,8 +89,8 @@ class DatabaseClass{
   insertData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawInsert(SQL);
-    final FirebaseSync firebaseSync = FirebaseSync();
-    await firebaseSync.syncLocalToFirebase();
+    //final FirebaseSync firebaseSync = FirebaseSync();
+    //await firebaseSync.syncLocalToFirebase();
     print(response);
     return response;
   }
@@ -121,15 +121,15 @@ class DatabaseClass{
   updateData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawUpdate(SQL);
-    final FirebaseSync firebaseSync = FirebaseSync();
-    await firebaseSync.syncLocalToFirebase();
+    //final FirebaseSync firebaseSync = FirebaseSync();
+    //await firebaseSync.syncLocalToFirebase();
     return response;
   }
   deleteData(String SQL) async {
     Database? mydata = await Mydatabase;
     int response = await mydata!.rawDelete(SQL);
-    final FirebaseSync firebaseSync = FirebaseSync();
-    await firebaseSync.syncLocalToFirebase();
+    //final FirebaseSync firebaseSync = FirebaseSync();
+    //await firebaseSync.syncLocalToFirebase();
     return response;
   }
   Future<void> mydeletedatabase() async {
@@ -194,6 +194,36 @@ class FirebaseSync {
       print("$tableName data uploaded successfully!");
     } catch (e) {
       print("Error uploading data to $tableName: $e");
+    }
+  }
+  // Function to sync local SQLite table with Firebase (deletes and updates)
+  Future<void> deleteandupload(String tableName, List<Map<String, dynamic>> localData) async {
+    try {
+      // Step 1: Delete all entries in Firebase for the given table name
+      await _database.child(tableName).remove();
+      print("All entries in Firebase table '$tableName' have been deleted.");
+
+      // Step 2: Push current local data to Firebase
+      for (var record in localData) {
+        String idKey;
+
+        // Handle unique key logic per table
+        if (record.containsKey('ID')) {
+          // For tables with a direct ID column
+          idKey = record['ID'].toString();
+        } else if (record.containsKey('id')) {
+          // For tables with a lowercase 'id' column
+          idKey = record['id'].toString();
+        } else {
+          throw Exception('No unique identifier found for table $tableName');
+        }
+
+        // Push data to Firebase under the unique ID key
+        await _database.child(tableName).child(idKey).set(record);
+      }
+      print("Firebase table '$tableName' has been updated with local entries.");
+    } catch (e) {
+      print("Error during full sync for table '$tableName': $e");
     }
   }
 
@@ -371,11 +401,12 @@ class FirebaseSync {
 
             // Safely convert status to boolean
             bool status = gift['status'] is bool ? gift['status'] : gift['status'] == 1;
+            bool published = gift['published'] is bool ? gift['published'] : gift['published'] == 1;
 
             String sql = '''
-      INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status, eventID, pledgedID, img)
+      INSERT OR REPLACE INTO Gifts (id, name, description, category, price, status,published ,eventID, pledgedID, img)
       VALUES (${gift['id']}, '${gift['name']}', '${gift['description']}', '${gift['category']}',
-              ${gift['price']}, ${status ? 1 : 0}, ${gift['eventID']}, ${gift['pledgedID']}, '${gift['img']}')
+              ${gift['price']}, ${status ? 1 : 0}, ${published?1:0},${gift['eventID']}, ${gift['pledgedID']}, '${gift['img']}')
       ''';
             await localDb.insertData(sql);
           }
@@ -392,6 +423,87 @@ class FirebaseSync {
       print("Error during Firebase to local synchronization: $e");
     }
   }
+  void addListenersForTable(String tableName) {
+    DatabaseReference tableRef = _database.child(tableName);
+
+    // Listen for new records
+    tableRef.onChildAdded.listen((event) async {
+      if (event.snapshot.value != null) {
+        Map<String, dynamic> newData =
+        Map<String, dynamic>.from(event.snapshot.value as Map);
+        await syncAddedRecordToLocal(tableName, newData);
+      }
+    });
+
+    // Listen for updated records
+    tableRef.onChildChanged.listen((event) async {
+      if (event.snapshot.value != null) {
+        Map<String, dynamic> updatedData =
+        Map<String, dynamic>.from(event.snapshot.value as Map);
+        await syncUpdatedRecordToLocal(tableName, updatedData);
+      }
+    });
+
+    // Listen for deleted records
+    tableRef.onChildRemoved.listen((event) async {
+      if (event.snapshot.key != null) {
+        String deletedId = event.snapshot.key!;
+        await syncDeletedRecordToLocal(tableName, deletedId);
+      }
+    });
+
+    print("Listeners added for table: $tableName");
+  }
+  Future<void> syncAddedRecordToLocal(String tableName, Map<String, dynamic> newData) async {
+    try {
+      String columns = newData.keys.join(", ");
+      String values = newData.values.map((value) => "'$value'").join(", ");
+
+      String sql = "INSERT OR REPLACE INTO $tableName ($columns) VALUES ($values)";
+      await localDb.insertData(sql);
+      print("Record added to $tableName in SQLite.");
+    } catch (e) {
+      print("Error syncing added record to SQLite: $e");
+    }
+  }
+
+  Future<void> syncUpdatedRecordToLocal(String tableName, Map<String, dynamic> updatedData) async {
+    try {
+      String idKey = updatedData.containsKey('ID') ? 'ID' : 'id';
+      String idValue = updatedData[idKey].toString();
+
+      String setClause = updatedData.entries
+          .where((entry) => entry.key != idKey)
+          .map((entry) => "${entry.key} = '${entry.value}'")
+          .join(", ");
+
+      String sql = "UPDATE $tableName SET $setClause WHERE $idKey = '$idValue'";
+      await localDb.updateData(sql);
+      print("Record updated in $tableName in SQLite.");
+    } catch (e) {
+      print("Error syncing updated record to SQLite: $e");
+    }
+  }
+
+  Future<void> syncDeletedRecordToLocal(String tableName, String deletedId) async {
+    try {
+      String idKey = tableName == 'Gifts' || tableName == 'Events' ? 'id' : 'ID';
+
+      String sql = "DELETE FROM $tableName WHERE $idKey = '$deletedId'";
+      await localDb.deleteData(sql);
+      print("Record deleted from $tableName in SQLite.");
+    } catch (e) {
+      print("Error syncing deleted record to SQLite: $e");
+    }
+  }
+  Future<void> initializeFirebaseListeners() async {
+    addListenersForTable('User');
+    addListenersForTable('Friend');
+    addListenersForTable('Events');
+    addListenersForTable('Gifts');
+    print("Firebase listeners initialized for all tables.");
+  }
+
 
 
 

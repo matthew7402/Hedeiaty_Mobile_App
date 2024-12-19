@@ -243,7 +243,7 @@ class _GiftsPageState extends State<GiftsPage> {
                     icon: Icon(Icons.delete),
                     onPressed: () => giftList[index].status
                         ? _showErrorDialog("Can't delete pledged gifts")
-                        : _showDialog(index: index),
+                        : _deleteGift(index),
                   ),
                   IconButton(
                     icon: Icon(Icons.share),

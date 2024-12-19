@@ -28,6 +28,9 @@ class Events{
     } catch (e) {
       print('Error adding friendship: $e');
     }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> events = await database.getAllData('Events');
+    await firebaseSync.uploadTable('Events', events);
   }
   static Future<List<Events>> getEvents(int userID) async {
     final DatabaseClass database = DatabaseClass();
@@ -73,6 +76,9 @@ class Events{
     } catch (e) {
       print('Error updating event: $e');
     }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> events = await database.getAllData('Events');
+    await firebaseSync.uploadTable('Events', events);
   }
 
   // Method to delete the current event from the database
@@ -92,5 +98,10 @@ class Events{
     } catch (e) {
       print('Error deleting event: $e');
     }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> events = await database.getAllData('Events');
+    await firebaseSync.deleteandupload('Events', events);
+    List<Map<String, dynamic>> gifts = await database.getAllData('Gifts');
+    await firebaseSync.deleteandupload('Gifts', gifts);
   }
 }

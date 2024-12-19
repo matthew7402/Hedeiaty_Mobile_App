@@ -131,6 +131,8 @@ import 'DatabaseClass.dart';
 import 'main.dart';
 import 'Friend.dart';
 import 'SignUp.dart';
+import 'GiftsListenerService.dart'; // Import your service
+
 
 class SignInPage extends StatefulWidget {
   @override
@@ -140,6 +142,7 @@ class SignInPage extends StatefulWidget {
 class _SignInPageState extends State<SignInPage> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final DatabaseClass databaseee = DatabaseClass();
+  final FirebaseSync firebaseSync =FirebaseSync();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
@@ -149,6 +152,9 @@ class _SignInPageState extends State<SignInPage> {
 
     if (email.isNotEmpty && password.isNotEmpty) {
       try {
+
+        print("3AMALNA SYNCHRONIZATIONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN");
+
         // Sign in using Firebase Authentication
         UserCredential userCredential = await _auth.signInWithEmailAndPassword(
           email: email,
@@ -157,6 +163,9 @@ class _SignInPageState extends State<SignInPage> {
 
         String firebaseUID = userCredential.user!.uid;
         int hashedID = firebaseUID.hashCode;
+        GiftsListenerService g=GiftsListenerService();
+        g.startListeningForGifts();
+
         // Now, fetch user details from the local database using the Firebase UID
         String sql = '''
           SELECT * FROM User WHERE ID = '$hashedID'
