@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:project/FriendController.dart';
 import 'Gift_page.dart';
 import 'NotificationService.dart';
 import 'event_page.dart';
@@ -32,7 +33,7 @@ class MyHomePage extends StatefulWidget {
   MyHomePage({super.key,  required this.friend});
 
   Friend friend;
-
+  FriendsController fc=FriendsController();
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
@@ -47,7 +48,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
   List<Friend> items =[];
   Future<void> _getFriends() async {
-    List<int> friendsIDs = await widget.friend.getFriendIds(databaseee) as List<int>;
+    items= await widget.fc.getFriends(widget.friend) as List<Friend> ;
+    /*List<int> friendsIDs = await widget.friend.getFriendIds(databaseee) as List<int>;
     for (int friendId in friendsIDs) {
       // Create the Friend object for each friendId
       Friend? friend = await Friend.CreateByID(friendId, databaseee);
@@ -57,7 +59,10 @@ class _MyHomePageState extends State<MyHomePage> {
           items.add(friend); // Update the UI after adding the friend
         });
       }
-    }
+    }*/
+    setState(() {
+      //Update the UI
+    });
   }
   void _addFriendDialog() {
     String name = '';
@@ -93,23 +98,9 @@ class _MyHomePageState extends State<MyHomePage> {
               else if(alreadyFriend){ ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('This person is already your friend.')),
               );}
-              else{
-                int id1 = widget.friend.id;
-                int? id2 = await Friend.GetByPhone(number, databaseee);
+              else { await widget.fc.addFriendship(widget.friend.id, number);
+                _getFriends();
 
-                if (id2 != null) {
-                  await Friend.AddFriend(id1, id2, databaseee);
-
-              // Fetch the new list of friends after adding the friend
-                  Friend? newFriend = await Friend.CreateByID(id2, databaseee);
-
-                  if (newFriend != null) {
-                    setState(() {
-                      items.add(newFriend); // Update the list
-                    });
-                  }
-                }
-              Navigator.of(context).pop(); // Close the dialog
               }
             }
 
@@ -166,7 +157,7 @@ class _MyHomePageState extends State<MyHomePage> {
               itemCount: items.length,
               itemBuilder: (context, index) {
                 return FutureBuilder<int>(
-                  future: items[index].GetNumberEvents(DatabaseClass()), // Fetch upcoming events count
+                  future: widget.fc.getnumber(items[index]),//items[index].GetNumberEvents(DatabaseClass()), // Fetch upcoming events count
                   builder: (context, snapshot) {
                     // Handle different states of the future
                     int upcomingEventsCount = snapshot.data ?? 0;

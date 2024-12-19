@@ -131,28 +131,7 @@ class _GiftDetailsState extends State<Giftdetails> {
                 ],
               ),
             ),
-            /*Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to Events Page
-                    },
-                    child: Text('Events'),
-                  ),
-                ),
-                SizedBox(width: 10),
-                Flexible(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Handle Pledged Gifts
-                    },
-                    child: Text('Pledged Gifts'),
-                  ),
-                ),
-              ],
-            ),*/
+
             SizedBox(height: 20),
           ],
         ),

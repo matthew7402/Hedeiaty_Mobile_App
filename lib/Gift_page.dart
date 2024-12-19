@@ -6,9 +6,11 @@ import 'package:project/GiftDetails.dart';
 import 'Gifts.dart'; // Import the Gifts class
 import 'Events.dart';
 import 'GiftDetails.dart';
+import 'GiftsController.dart';
 class GiftsPage extends StatefulWidget {
   GiftsPage({required this.e});
   final Events e;
+  GiftsController G=GiftsController();
 
   @override
   _GiftsPageState createState() => _GiftsPageState();
@@ -27,7 +29,7 @@ class _GiftsPageState extends State<GiftsPage> {
   // Fetch gifts associated with the event
   void _loadGifts() async {
     try {
-      giftList = await Gifts.getGifts(widget.e.id);
+      giftList = await widget.G.loadGifts(widget.e.id) as List<Gifts>;
       setState(() {});
     } catch (e) {
       print('Error loading gifts: $e');
@@ -37,7 +39,8 @@ class _GiftsPageState extends State<GiftsPage> {
   // Add a new gift with image
   void _addGift(String name, String description, String category, int price, bool isPledged, bool ispublished,String? imageBase64) async {
     try {
-      await Gifts.AddGift(name, description, category, price, false, false,widget.e.id, 0,imageBase64!);
+      widget.G.addGift(name, description, category, price, isPledged, ispublished, imageBase64, widget.e.id);
+      //await Gifts.AddGift(name, description, category, price, false, false,widget.e.id, 0,imageBase64!);
       _loadGifts();
     } catch (e) {
       print('Error adding gift: $e');
@@ -47,7 +50,7 @@ class _GiftsPageState extends State<GiftsPage> {
   // Edit an existing gift
   void _editGift(int index, String name, String description, String category, int price, bool isPledged,bool ispublished ,String? imageBase64) async {
     try {
-      giftList[index]
+      /*giftList[index]
         ..Name = name
         ..description = description
         ..Category = category
@@ -55,8 +58,9 @@ class _GiftsPageState extends State<GiftsPage> {
         ..status = isPledged
         ..published= ispublished
         ..img = imageBase64!;
-
-      await giftList[index].updateGift();
+*/
+      widget.G.editEvent(giftList, index, name, description, category, price, isPledged, ispublished, imageBase64);
+      //await giftList[index].updateGift();
       _loadGifts();
     } catch (e) {
       print('Error editing gift: $e');
@@ -70,7 +74,7 @@ class _GiftsPageState extends State<GiftsPage> {
         _showErrorDialog("Can't delete pledged gifts");
         return;
       }
-      await giftList[index].deleteGift();
+      widget.G.deleteGift(giftList, index);
       _loadGifts();
     } catch (e) {
       print('Error deleting gift: $e');

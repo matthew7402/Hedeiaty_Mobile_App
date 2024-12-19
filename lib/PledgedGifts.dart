@@ -5,10 +5,11 @@ import 'DatabaseClass.dart';
 import 'Friend.dart';
 import 'Gifts.dart';
 import 'GiftDetailsF.dart';
+import 'GiftsController.dart';
 class Pledgedgifts extends StatefulWidget {
   Pledgedgifts({super.key, required this.friend});
   Friend friend;
-
+  GiftsController gg=GiftsController();
 
   @override
   State<Pledgedgifts> createState() => _PledgedgiftsState();
@@ -27,9 +28,10 @@ class _PledgedgiftsState extends State<Pledgedgifts> {
   // Fetch gifts associated with the event
   void _loadGifts() async {
     try {
-      List<Gifts> allGifts = await Gifts.getPledgedGifts(widget.friend.id);
-      giftList = allGifts.where((gift) => gift.published == true).toList();
-
+       giftList = await widget.gg.loadpledgedGifts(widget.friend.id);//.getPledgedGifts(widget.friend.id);
+      //giftList = allGifts.where((gift) => gift.published == true).toList();
+      //giftList = await widget.G.loadGifts(widget.e.id) as List<Gifts>;
+      setState(() {});
       setState(() {});
     } catch (e) {
       print('Error loading gifts: $e');

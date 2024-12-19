@@ -4,10 +4,11 @@ import 'GiftdetailsF.dart';
 import 'Events.dart';
 import 'Gift_page_f.dart'; // Import your EventDetailPage
 import 'Friend.dart';
+import 'EventsController.dart';
 import 'Gift_page_f.dart';
 class EventsPageF extends StatefulWidget {
   EventsPageF({required this.f,required this.User});
-
+  EventsController Ev=EventsController();
   Friend f;
   Friend User;
   @override
@@ -19,13 +20,14 @@ class _EventsPageState extends State<EventsPageF> {
 
   void initState() {
     super.initState();
-    _loadEvents(); // Load events from the database
+    _loadEvents();
+    //eventList= widget.Ev.loadEvents(widget.f.id) as List<Events>; // Load events from the database
   }
 
   void _loadEvents() async {
     try {
       // Fetch events from the database using the static function in Events class
-      eventList = await Events.getEvents(widget.f.id);
+      eventList=await widget.Ev.loadEvents(widget.f.id) as List<Events>;
       setState(() {
         eventList = eventList; // Populate the list with fetched events
       });
@@ -35,12 +37,6 @@ class _EventsPageState extends State<EventsPageF> {
       print('Error loading events: $e');
     }
   }
-  /*List<Events> eventList = [Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),
-    Events("Surprise Party", "Upcoming", "Birthday"),];*/
   String? sortBy;
 
 
@@ -48,21 +44,6 @@ class _EventsPageState extends State<EventsPageF> {
 
   @override
   Widget build(BuildContext context) {
-    // Sorting the list based on selected criteria
-   /* if (sortBy != null) {
-      eventList.sort((a, b) {
-        switch (sortBy) {
-          case 'name':
-            return a.Name.compareTo(b.Name);
-          case 'category':
-            return a.Category.compareTo(b.Category);
-          case 'status':
-            return a.status.compareTo(b.status);
-          default:
-            return 0;
-        }
-      });
-    }*/
 
     return Scaffold(
       appBar: AppBar(

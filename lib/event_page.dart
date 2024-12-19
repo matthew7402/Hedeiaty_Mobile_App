@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Import the intl package
+import 'package:project/EventsController.dart';
 import 'package:project/Gift_page.dart';
 import 'package:project/Gifts.dart';
 import 'dart:convert';
@@ -10,6 +11,7 @@ class EventsPage extends StatefulWidget {
   EventsPage({required this.f});
   @override
   Friend f;
+  EventsController eventsController=EventsController();
 
   _EventsPageState createState() => _EventsPageState();
 }
@@ -25,7 +27,7 @@ class _EventsPageState extends State<EventsPage> {
   void _loadEvents() async {
     try {
       // Fetch events from the database using the static function in Events class
-      eventList = await Events.getEvents(widget.f.id);
+      eventList =await widget.eventsController.loadEvents(widget.f.id) as List<Events>;
       setState(() {
         eventList = eventList; // Populate the list with fetched events
       });
@@ -35,37 +37,22 @@ class _EventsPageState extends State<EventsPage> {
       print('Error loading events: $e');
     }
   }
-  /*@override
-  void initState() {
-    super.initState();
-    eventList = [
-      Events(1, "Birthday Party", DateTime(2024, 12, 5), "New York", "Celebrate with friends and family", widget.f.id),
-      Events(2, "Conference", DateTime(2024, 12, 10), "Los Angeles", "Tech conference with keynote speakers", widget.f.id),
-      Events(3, "Wedding", DateTime(2024, 12, 20), "Chicago", "A beautiful wedding ceremony", widget.f.id),
-      Events(4, "Concert", DateTime(2024, 11, 30), "Las Vegas", "Live concert featuring top artists", widget.f.id),
-    ]
-  }*/
 
   void _addEvent(String name, DateTime date, String location, String description, int userID) {
     setState(() {
-      Events.AddEvent(name, date.toString(), location, description, userID);
+      widget.eventsController.addEvent(name, date, location, description, userID);
     });
     _loadEvents();
   }
 
   void _editEvent(int index, String name, DateTime date, String location, String description, int userID) {
-      eventList[index].Name=name;
-      eventList[index].date=date;
-      eventList[index].location=location;
-      eventList[index].description=description;
-      eventList[index].updateEvent();
+      widget.eventsController.editEvent(eventList, index, name, date, location, description, userID  );
       _loadEvents();
-
   }
 
   void _deleteEvent(int index) {
-
-      eventList[index].deleteEvent();
+      widget.eventsController.deleteEvent(eventList,index);
+      //eventList[index].deleteEvent();
       _loadEvents();
   }
 

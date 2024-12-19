@@ -7,10 +7,12 @@ import 'GiftdetailsF.dart';
 import 'Gifts.dart'; // Import the Gifts class
 import 'Events.dart';
 import 'GiftDetails.dart';
+import 'GiftsController.dart';
 import 'Friend.dart';
 class GiftsPageF extends StatefulWidget {
   GiftsPageF({required this.e ,required this.User});
   Events e;
+  GiftsController GG=GiftsController();
   Friend User;
   
   @override
@@ -30,7 +32,7 @@ class _GiftsPageState extends State<GiftsPageF> {
   // Fetch gifts associated with the event
   void _loadGifts() async {
     try {
-      List<Gifts> allGifts = await Gifts.getGifts(widget.e.id);
+      List<Gifts> allGifts = await widget.GG.loadGiftsFriends(widget.e.id);//;.getGifts(widget.e.id);
       giftList = allGifts.where((gift) => gift.published == true).toList();
 
       setState(() {});

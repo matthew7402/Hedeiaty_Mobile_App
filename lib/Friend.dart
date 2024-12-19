@@ -1,4 +1,5 @@
 import 'DatabaseClass.dart';
+
 //import 'firebase_sync.dart';
 
 class Friend {
