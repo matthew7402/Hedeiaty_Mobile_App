@@ -16,11 +16,9 @@ import 'Friend.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.initialize(); // Initialize notifications
-
-  await Firebase.initializeApp(
-
-  );
+  await Firebase.initializeApp();
   FirebaseSync firebaseSync = FirebaseSync();
+  //print("testing haibd2");
   await firebaseSync.syncFirebaseToLocal();
   await firebaseSync.initializeFirebaseListeners();
   runApp(MaterialApp(
@@ -30,90 +28,117 @@ void main() async {
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({super.key,  required this.friend});
-
+  MyHomePage({super.key, required this.friend});
   Friend friend;
-  FriendsController fc=FriendsController();
+  FriendsController fc = FriendsController();
+
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
   final DatabaseClass databaseee = DatabaseClass();
+
   @override
   void initState() {
     super.initState();
     _getFriends(); // Fetch the friends when the page loads
+    _searchController.addListener(_filterFriends);
   }
 
-  List<Friend> items =[];
-  Future<void> _getFriends() async {
-    items= await widget.fc.getFriends(widget.friend) as List<Friend> ;
-    /*List<int> friendsIDs = await widget.friend.getFriendIds(databaseee) as List<int>;
-    for (int friendId in friendsIDs) {
-      // Create the Friend object for each friendId
-      Friend? friend = await Friend.CreateByID(friendId, databaseee);
+  void _filterFriends() {
+    String query = _searchController.text.toLowerCase();
+    setState(() {
+      filteredItems = items
+          .where((friend) => friend.name.toLowerCase().contains(query))
+          .toList();
+    });
+  }
 
-      if (friend != null) {
-        setState(() {
-          items.add(friend); // Update the UI after adding the friend
-        });
-      }
-    }*/
+  @override
+  void dispose() {
+    _searchController.removeListener(_filterFriends);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // Function to display the contacts and pick one
+  List<Friend> items = [];
+  List<Friend> filteredItems = [];
+  TextEditingController _searchController = TextEditingController();
+
+  Future<void> _getFriends() async {
+    items = await widget.fc.getFriends(widget.friend) as List<Friend>;
+    filteredItems = List.from(items);
     setState(() {
       //Update the UI
     });
   }
+
   void _addFriendDialog() {
-    String name = '';
-    String image = '';
-    String eventCount = '';
     String number = '';
 
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text('Add New Friend'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-             TextField(
-                decoration: InputDecoration(labelText: 'Phone Number'),
-                onChanged: (value) {
-                  number = value;
+        return SingleChildScrollView(
+          child: AlertDialog(
+            title: Text('Add New Friend'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  decoration: InputDecoration(labelText: 'Phone Number'),
+                  onChanged: (value) {
+                    number = value;
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  if (number.isNotEmpty) {
+                    if (!number.startsWith('01')) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Number must start with 01.')),
+                      );
+                      return; // Stop further processing
+                    }
+                    bool alreadyFriend = items.any((friend) => friend.phone == number);
+                    if (widget.friend.phone == number) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Cannot add yourself.')),
+                      );
+                    } else if (alreadyFriend) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('This person is already your friend.')),
+                      );
+                    } else if(await widget.fc.CheckFriends(widget.friend.phone, number)){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Friendship Added Successfully')),
+                      );
+                      await widget.fc.addFriendship(widget.friend.id, number);
+                      _getFriends();
+                      Navigator.of(context).pop();
+                    }
+                    else{
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('User Does not exist')),
+                      );
+                    }
+                  }
                 },
+                child: Text('Add'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('Cancel'),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-            onPressed: () async {
-            if (number.isNotEmpty) {
-              bool alreadyFriend = items.any((friend) => friend.phone == number);
-              if(widget.friend.phone==number) ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Can not add yourself.')),
-              );
-
-              else if(alreadyFriend){ ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('This person is already your friend.')),
-              );}
-              else { await widget.fc.addFriendship(widget.friend.id, number);
-                _getFriends();
-
-              }
-            }
-
-        },
-        child: Text('Add'),
-        ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('Cancel'),
-            ),
-          ],
         );
       },
     );
@@ -121,112 +146,147 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    //_getFriends();
-    print("Friend ARE::::");
-    print(items);
     return Scaffold(
       appBar: AppBar(
         title: Text("Welcome, ${widget.friend.name}"),
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.black,
-        //title: Text("Hedeiatyy home page", style: TextStyle(color: Colors.red)),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.search),
-            onPressed: () {
-              print("Search Icon Pressed");
-            },
-          ),
-        ],
+        backgroundColor: Colors.blueGrey,
       ),
-      body: Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => EventsPage(f: widget.friend,)),
-                );              },
-              child: Text('Create Your Own Event List'),
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                return FutureBuilder<int>(
-                  future: widget.fc.getnumber(items[index]),//items[index].GetNumberEvents(DatabaseClass()), // Fetch upcoming events count
-                  builder: (context, snapshot) {
-                    // Handle different states of the future
-                    int upcomingEventsCount = snapshot.data ?? 0;
+      body: SingleChildScrollView(  // Wrap with SingleChildScrollView
+        child: Column(
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) {
+                        return EventsPage(f: widget.friend);  // The page you want to navigate to
+                      },
+                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                        // Define the slide transition (page sliding from the right)
+                        const begin = Offset(1.0, 0.0); // Slide from right
+                        const end = Offset.zero;
+                        const curve = Curves.easeInOut;
 
-                    return Container(
-                      margin: EdgeInsets.all(8.0),
-                      padding: EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        color: Colors.blue[100],
-                        borderRadius: BorderRadius.circular(8.0),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.5),
-                            blurRadius: 5.0,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 50.0,
-                            backgroundImage: MemoryImage(
-                              base64Decode(items[index].encodedImage),
+                        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                        var offsetAnimation = animation.drive(tween);
+
+                        return SlideTransition(position: offsetAnimation, child: child);  // Use SlideTransition
+                      },
+                    ),
+                  );
+
+                },
+                child: Text('Create Your Own Event List'),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  labelText: 'Search Friends',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.search),
+                ),
+              ),
+            ),
+            Container(
+              height: MediaQuery.of(context).size.height * 0.5,  // Limit the size of the ListView
+              child: ListView.builder(
+                itemCount: filteredItems.length,
+                itemBuilder: (context, index) {
+                  return FutureBuilder<int>(
+                    future: widget.fc.getnumber(filteredItems[index]),
+                    builder: (context, snapshot) {
+                      int upcomingEventsCount = snapshot.data ?? 0;
+
+                      return Container(
+                        margin: EdgeInsets.all(8.0),
+                        padding: EdgeInsets.all(16.0),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[100],
+                          borderRadius: BorderRadius.circular(8.0),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              blurRadius: 5.0,
+                              offset: Offset(0, 3),
                             ),
-                          ),
-                          SizedBox(width: 20),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => EventsPageF(
-                                        f: items[index],
-                                        User: widget.friend,
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 50.0,
+                              backgroundImage: MemoryImage(
+                                base64Decode(filteredItems[index].encodedImage),
+                              ),
+                            ),
+                            SizedBox(width: 20),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    /*Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => EventsPageF(
+                                          f: filteredItems[index],
+                                          User: widget.friend,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  items[index].name,
-                                  style: TextStyle(fontSize: 25),
+                                    );*/
+                                    Navigator.push(
+                                      context,
+                                      PageRouteBuilder(
+                                        pageBuilder: (context, animation, secondaryAnimation) {
+                                          return EventsPageF(f: filteredItems[index], User: widget.friend,);  // The page you want to navigate to
+                                        },
+                                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                          // Define the slide transition (page sliding from the right)
+                                          const begin = Offset(1.0, 0.0); // Slide from right
+                                          const end = Offset.zero;
+                                          const curve = Curves.easeInOut;
+
+                                          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                                          var offsetAnimation = animation.drive(tween);
+
+                                          return SlideTransition(position: offsetAnimation, child: child);  // Use SlideTransition
+                                        },
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    filteredItems[index].name,
+                                    style: TextStyle(fontSize: 25),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 5),
-                              Text(
-                                "Upcoming Events: ${snapshot.connectionState == ConnectionState.waiting ? 'Loading...' : upcomingEventsCount}",
-                                style: TextStyle(fontSize: 17, color: Colors.red),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
+                                SizedBox(height: 5),
+                                Text(
+                                  "Upcoming Events: ${snapshot.connectionState == ConnectionState.waiting ? 'Loading...' : upcomingEventsCount}",
+                                  style: TextStyle(fontSize: 17, color: Colors.red),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-
-          ),
-
-        ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _addFriendDialog,
+        onPressed:  _addFriendDialog,
         backgroundColor: Colors.lightBlue,
         child: Icon(Icons.add),
       ),
@@ -239,17 +299,31 @@ class _MyHomePageState extends State<MyHomePage> {
               Flexible(
                 child: ElevatedButton(
                   onPressed: () {
-                    NotificationService.showNotification(
+                    /*NotificationService.showNotification(
                       id: 0,
                       title: "Test Notification",
                       body: "This is a test notification",
-                    );
+                    );*/
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => ProfilePage(friend: widget.friend),
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) {
+                          return ProfilePage(friend: widget.friend);  // The page you want to navigate to
+                        },
+                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          // Define the slide transition
+                          const begin = Offset(1.0, 0.0); // Slide from right
+                          const end = Offset.zero;
+                          const curve = Curves.easeInOut;
+
+                          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+                          var offsetAnimation = animation.drive(tween);
+
+                          return SlideTransition(position: offsetAnimation, child: child);  // Use SlideTransition
+                        },
                       ),
                     );
+
                   },
                   child: Text('Go to Profile Page'),
                 ),
@@ -278,8 +352,6 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ),
       ),
-
-
     );
   }
 }

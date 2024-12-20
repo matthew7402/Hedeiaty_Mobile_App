@@ -15,7 +15,7 @@ class DatabaseClass{
 
 
   initialize() async{
-    await mydeletedatabase();
+    //await mydeletedatabase();
     String mypath = await getDatabasesPath();
     String path =join(mypath,"MyDataBases.db");
 

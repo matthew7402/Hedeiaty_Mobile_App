@@ -17,12 +17,22 @@ class EventsPageF extends StatefulWidget {
 
 class _EventsPageState extends State<EventsPageF> {
   List<Events> eventList = [];
-
+  String _sortBy = 'Status';
   void initState() {
     super.initState();
     _loadEvents();
     //eventList= widget.Ev.loadEvents(widget.f.id) as List<Events>; // Load events from the database
   }
+  void _sortEvents() {
+    if (_sortBy == 'Status') {
+      eventList.sort((a, b) => a.date.compareTo(b.date)); // Sort by date (status: upcoming/past)
+    } else if (_sortBy == 'Name') {
+      eventList.sort((a, b) => a.Name.compareTo(b.Name)); // Sort by event name
+    } else if (_sortBy == 'Category') {
+      eventList.sort((a, b) => a.location.compareTo(b.location)); // Sort by location or category
+    }
+  }
+
 
   void _loadEvents() async {
     try {
@@ -46,23 +56,27 @@ class _EventsPageState extends State<EventsPageF> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Friends Event List'),
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              setState(() {
-                sortBy = value;
-              });
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(value: 'name', child: Text('Sort by Name')),
-              PopupMenuItem(value: 'category', child: Text('Sort by Category')),
-              PopupMenuItem(value: 'status', child: Text('Sort by Status')),
-            ],
-          ),
-        ],
-      ),
+        appBar: AppBar(
+          title: Text('Events'),
+          actions: [
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                setState(() {
+                  _sortBy = value; // Update the sort criteria
+                  _sortEvents(); // Sort events based on the selected criteria
+                });
+              },
+              itemBuilder: (BuildContext context) {
+                return {'Status', 'Name', 'Category'}
+                    .map((sortOption) => PopupMenuItem<String>(
+                  value: sortOption,
+                  child: Text(sortOption),
+                ))
+                    .toList();
+              },
+            ),
+          ],
+        ),
         body: ListView.builder(
           itemCount: eventList.length,
           itemBuilder: (context, index) {

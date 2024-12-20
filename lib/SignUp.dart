@@ -1,9 +1,12 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'DatabaseClass.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'Friend.dart';
 
 class UserFormPage extends StatefulWidget {
   @override
@@ -57,6 +60,19 @@ class _UserFormPageState extends State<UserFormPage> {
         email.isNotEmpty &&
         encodedImage != null) {
       try {
+        bool isPhoneUniqueResult = await Friend.CheckPhoneunique(phone);
+        if (!isPhoneUniqueResult) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Phone number is already registered")),
+          );
+          return;
+        }
+        if (!phone.startsWith('01')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Number must start with 01.')),
+          );
+          return; // Stop further processing
+        }
         // Create user in Firebase Auth
         UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
           email: email,
@@ -77,14 +93,25 @@ class _UserFormPageState extends State<UserFormPage> {
 
         if (id > 0) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("User added successfully with Firebase ID Hash $hashedID")),
+            SnackBar(content: Text("User added successfully ")),
           );
           clearFields();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to add user")));
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Sign-Up Error: $e")));
+        if (e is FirebaseAuthException) {
+          if (e.code == 'email-already-in-use') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Email is already registered")),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Sign-Up Error: ${e.message}")),
+            );
+          }
+        }
+        //ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Sign-Up Error: $e")));
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("All fields, including a photo, are required")));
@@ -107,51 +134,120 @@ class _UserFormPageState extends State<UserFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Sign-Up"),
+        backgroundColor: Colors.lightBlue,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: nameController,
-                decoration: InputDecoration(labelText: "Name"),
-              ),
-              TextField(
-                controller: preferencesController,
-                decoration: InputDecoration(labelText: "Preferences"),
-              ),
-              TextField(
-                controller: phoneController,
-                decoration: InputDecoration(labelText: "Phone Number"),
-                keyboardType: TextInputType.phone,
-              ),TextField(
-                controller: emailController,
-                decoration: InputDecoration(labelText: "Email"),
-              ),
-              TextField(
-                controller: passwordController,
-                decoration: InputDecoration(labelText: "Password"),
-                obscureText: true,
+              Text(
+                "Create Your Account",
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.lightBlue,
+                ),
               ),
               SizedBox(height: 20),
-              selectedImage != null
-                  ? Image.file(selectedImage!, height: 100, width: 100, fit: BoxFit.cover)
-                  : Container(
-                height: 100,
-                width: 100,
-                color: Colors.grey,
-                child: Icon(Icons.photo, size: 50),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 60,
+                    backgroundColor: Colors.grey.shade200,
+                    backgroundImage:
+                    selectedImage != null ? FileImage(selectedImage!) : null,
+                    child: selectedImage == null
+                        ? Icon(Icons.person, size: 60, color: Colors.grey)
+                        : null,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: GestureDetector(
+                      onTap: pickImage,
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.lightBlue,
+                        child: Icon(Icons.camera_alt, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              TextButton.icon(
-                onPressed: pickImage,
-                icon: Icon(Icons.image),
-                label: Text("Choose Photo"),
+              SizedBox(height: 20),
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: "Name",
+                  prefixIcon: Icon(Icons.person),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: preferencesController,
+                decoration: InputDecoration(
+                  labelText: "Preferences",
+                  prefixIcon: Icon(Icons.favorite),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: phoneController,
+                decoration: InputDecoration(
+                  labelText: "Phone Number",
+                  prefixIcon: Icon(Icons.phone),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                keyboardType: TextInputType.phone,
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: emailController,
+                decoration: InputDecoration(
+                  labelText: "Email",
+                  prefixIcon: Icon(Icons.email),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                decoration: InputDecoration(
+                  labelText: "Password",
+                  prefixIcon: Icon(Icons.lock),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                obscureText: true,
               ),
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: signUp,
-                child: Text("Sign Up"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.lightBlue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 36),
+                ),
+                child: Text(
+                  "Sign Up",
+                  style: TextStyle(fontSize: 16),
+                ),
               ),
             ],
           ),

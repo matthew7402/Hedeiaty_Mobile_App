@@ -129,6 +129,75 @@ class Friend {
     List<Map<String, dynamic>> friends = await database.getAllData('Friend');
     await firebaseSync.deleteandupload('Friend', friends);
   }
+  static Future<bool> CheckFriend(String Phone1, String Phone2) async {
+    DatabaseClass database = DatabaseClass();
+    String sql = '''SELECT * FROM User WHERE PHONENUMBER = '$Phone1' ''';
+
+    List<Map<String, dynamic>> result = await database.readData(sql);
+    String sql2 = '''SELECT * FROM User WHERE PHONENUMBER = '$Phone2' ''';
+
+    List<Map<String, dynamic>> result2 = await database.readData(sql2);
+    if (result.isNotEmpty && result2.isNotEmpty) {
+      // Extract data for the first row
+      return true;
+      // Create and return a Friend object
+//      return
+      //      row['ID'];
+    }
+    else {
+      return false;
+    }
+  }static Future<bool> CheckPhoneunique(String phone) async {
+    DatabaseClass database = DatabaseClass();
+    String sql = '''SELECT * FROM User WHERE PHONENUMBER = '$phone' ''';
+
+
+    List<Map<String, dynamic>> result = await database.readData(sql);
+    if (result.isEmpty) {
+      // Extract data for the first row
+      return true;
+      // Create and return a Friend object
+//      return
+      //      row['ID'];
+    }
+    else {
+      return false;
+    }
+  }
+    /*String compositekey1='$id1-$id2';
+    String compositekey2='$id2-$id1';
+    String sql1 = '''
+      INSERT INTO Friend (id,USERID, FRIENDID)
+      VALUES ('$compositekey1',$id1, $id2);
+    ''';
+
+    String sql2 = '''
+      INSERT INTO Friend (id,USERID, FRIENDID)
+      VALUES ('$compositekey2',$id2, $id1);
+    ''';
+
+    try {
+      // Execute the first query and get the result
+      int response1 = await database.insertData(sql1);
+      print('Insertion result for $id1 -> $id2: $response1');
+
+      // Execute the second query and get the result
+      int response2 = await database.insertData(sql2);
+      print('Insertion result for $id2 -> $id1: $response2');
+
+      // Log success
+      if (response1 > 0 && response2 > 0) {
+        print('Friendship successfully added between $id1 and $id2');
+      } else {
+        print('Failed to add friendship between $id1 and $id2');
+      }
+    } catch (e) {
+      print('Error adding friendship: $e');
+    }
+    FirebaseSync firebaseSync= FirebaseSync();
+    List<Map<String, dynamic>> friends = await database.getAllData('Friend');
+    await firebaseSync.deleteandupload('Friend', friends);*/
+
   Future<List<int>> getFriendIds(DatabaseClass database) async {
     // Access the database
     int userId=id;

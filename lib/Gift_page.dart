@@ -18,6 +18,7 @@ class GiftsPage extends StatefulWidget {
 
 class _GiftsPageState extends State<GiftsPage> {
   List<Gifts> giftList = [];
+  String _sortBy ='Status';
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -25,7 +26,15 @@ class _GiftsPageState extends State<GiftsPage> {
     super.initState();
     _loadGifts();
   }
-
+  void _sortGifts() {
+    if (_sortBy == 'Price') {
+      giftList.sort((a, b) => a.price.compareTo(b.price)); // Sort by event name
+    } else if (_sortBy == 'Name') {
+      giftList.sort((a, b) => a.Name.compareTo(b.Name)); // Sort by event name
+    } else if (_sortBy == 'Category') {
+      giftList.sort((a, b) => a.Category.compareTo(b.Category)); // Sort by location or category
+    }
+  }
   // Fetch gifts associated with the event
   void _loadGifts() async {
     try {
@@ -81,7 +90,6 @@ class _GiftsPageState extends State<GiftsPage> {
     }
   }
 
-  // Show dialog for adding/editing gifts
   void _showDialog({int? index}) {
     String name = index != null ? giftList[index].Name : '';
     String description = index != null ? giftList[index].description : '';
@@ -100,92 +108,102 @@ class _GiftsPageState extends State<GiftsPage> {
       builder: (BuildContext context) {
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              title: Text(index == null ? 'Add Gift' : 'Edit Gift'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      decoration: InputDecoration(labelText: 'Gift Name'),
-                    ),
-                    TextField(
-                      controller: descriptionController,
-                      decoration: InputDecoration(labelText: 'Description'),
-                    ),
-                    TextField(
-                      controller: categoryController,
-                      decoration: InputDecoration(labelText: 'Category'),
-                    ),
-                    TextField(
-                      controller: priceController,
-                      decoration: InputDecoration(labelText: 'Price'),
-                      keyboardType: TextInputType.number,
-                    ),
-
-                    if (imageBase64 != null)
-                      Image.memory(
-                        base64Decode(imageBase64!),
-                        height: 100,
-                        width: 100,
-                        fit: BoxFit.cover,
+            return SingleChildScrollView(
+              child: AlertDialog(
+                title: Text(index == null ? 'Add Gift' : 'Edit Gift'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: nameController,
+                        decoration: InputDecoration(labelText: 'Gift Name'),
                       ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-                        if (image != null) {
-                          final bytes = await image.readAsBytes();
-                          setState(() {
-                            imageBase64 = base64Encode(bytes);
-                          });
-                        }
-                      },
-                      child: Text('Select Image'),
-                    ),
-                  ],
+
+                      TextField(
+                        controller: descriptionController,
+                        decoration: InputDecoration(labelText: 'Description'),
+                      ),
+                      TextField(
+                        controller: categoryController,
+                        decoration: InputDecoration(labelText: 'Category'),
+                      ),
+                      TextField(
+                        controller: priceController,
+                        decoration: InputDecoration(labelText: 'Price'),
+                        keyboardType: TextInputType.number,
+                      ),
+                      if (imageBase64 != null)
+                        Image.memory(
+                          base64Decode(imageBase64!),
+                          height: 100,
+                          width: 100,
+                          fit: BoxFit.cover,
+                        ),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+                          if (image != null) {
+                            final bytes = await image.readAsBytes();
+                            setState(() {
+                              imageBase64 = base64Encode(bytes);
+                            });
+                          }
+                        },
+                        child: Text('Select Image'),
+                      ),
+                    ],
+                  ),
                 ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      if (nameController.text.isEmpty || descriptionController.text.isEmpty ||
+                          categoryController.text.isEmpty || imageBase64 == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("All fields, including a photo, are required")),
+                        );
+                        return;
+                      }
+                      if (index == null) {
+                        _addGift(
+                          nameController.text,
+                          descriptionController.text,
+                          categoryController.text,
+                          int.tryParse(priceController.text) ?? 0,
+                          isPledged,
+                          false,
+                          imageBase64,
+                        );
+                      } else {
+                        _editGift(
+                          index,
+                          nameController.text,
+                          descriptionController.text,
+                          categoryController.text,
+                          int.tryParse(priceController.text) ?? 0,
+                          isPledged,
+                          false,
+                          imageBase64,
+                        );
+                      }
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(index == null ? 'Add' : 'Update'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text('Cancel'),
+                  ),
+                ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    if (index == null) {
-                      _addGift(
-                        nameController.text,
-                        descriptionController.text,
-                        categoryController.text,
-                        int.tryParse(priceController.text) ?? 0,
-                        isPledged,
-                        false,
-                        imageBase64,
-                      );
-                    } else {
-                      _editGift(
-                        index,
-                        nameController.text,
-                        descriptionController.text,
-                        categoryController.text,
-                        int.tryParse(priceController.text) ?? 0,
-                        isPledged,
-                        false,
-                        imageBase64,
-                      );
-                    }
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(index == null ? 'Add' : 'Update'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text('Cancel'),
-                ),
-              ],
             );
           },
         );
       },
     );
   }
+
 
   // Show error dialog
   void _showErrorDialog(String message) {
@@ -211,11 +229,30 @@ class _GiftsPageState extends State<GiftsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Gifts'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              setState(() {
+                _sortBy = value; // Update the sort criteria
+                _sortGifts(); // Sort events based on the selected criteria
+              });
+            },
+            itemBuilder: (BuildContext context) {
+              return {'Price', 'Name', 'Category'}
+                  .map((sortOption) => PopupMenuItem<String>(
+                value: sortOption,
+                child: Text(sortOption),
+              ))
+                  .toList();
+            },
+          ),
+        ],
       ),
       body: ListView.builder(
         itemCount: giftList.length,
         itemBuilder: (context, index) {
           return Card(
+            color: giftList[index].status ? Colors.green[100] : null, // Set card color to green if status is true
             child: ListTile(
               leading: giftList[index].img != null
                   ? Image.memory(
@@ -225,16 +262,22 @@ class _GiftsPageState extends State<GiftsPage> {
                 fit: BoxFit.cover,
               )
                   : Icon(Icons.image_not_supported),
-              title: TextButton(onPressed: () { Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => Giftdetails(gift: giftList[index]),
-                ),
-              ); },
-              child: Text(giftList[index].Name)),
+              title: TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => Giftdetails(gift: giftList[index]),
+                    ),
+                  );
+                },
+                child: Text(giftList[index].Name),
+              ),
               subtitle: Text(
                   '${giftList[index].description} - ${giftList[index].Category} - \$${giftList[index].price}'),
-              trailing: Row(
+              trailing: giftList[index].status
+                  ? null // Remove icon buttons if status is true
+                  : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
@@ -249,20 +292,27 @@ class _GiftsPageState extends State<GiftsPage> {
                         ? _showErrorDialog("Can't delete pledged gifts")
                         : _deleteGift(index),
                   ),
-                  IconButton(
-                    icon: Icon(Icons.share),
-                    onPressed: () {
-                      if(!giftList[index].published){
-                        giftList[index].published=true; giftList[index].updateGift();}
-                      else{
-                        _showErrorDialog("Already Published");
-                      }
-                    }
-                  ),
+                  // Only show the share button if not published
+                  if (!giftList[index].published)
+                    IconButton(
+                      icon: Icon(Icons.share),
+                      onPressed: () {
+                        if (!giftList[index].published) {
+                          giftList[index].published = true;
+                          giftList[index].updateGift();
+                          setState(() {
+
+                          });
+                        } else {
+                          _showErrorDialog("Already Published");
+                        }
+                      },
+                    ),
                 ],
               ),
             ),
           );
+
         },
       ),
       floatingActionButton: FloatingActionButton(

@@ -118,8 +118,9 @@ class _ProfilePageState extends State<ProfilePage> {
       final imageBytes = await pickedFile.readAsBytes();
       final base64Image = base64Encode(imageBytes);
 
-      setState(() {
+      setState(()  {
         widget.friend.encodedImage = base64Image; // Update the image in the friend object
+        widget.friend.updateUser();
       });
     }
   }
@@ -154,6 +155,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: () {
                     // Pick image from gallery when the camera icon is pressed
                     _pickImage();
+
                   },
                 ),
                 IconButton(
@@ -263,14 +265,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to Events Page
-                    },
-                    child: Text('Events'),
-                  ),
-                ),
+
                 SizedBox(width: 10),
                 Flexible(
                   child: ElevatedButton(

@@ -24,7 +24,7 @@ class _GiftDetailsState extends State<Giftdetails> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Profile Page",
+          " ${widget.gift.Name} details",
           style: TextStyle(color: Colors.black),
         ),
         backgroundColor: Colors.lightBlue,
@@ -57,7 +57,7 @@ class _GiftDetailsState extends State<Giftdetails> {
                   Row(
                     children: [
                       Text(
-                        'Personal Information',
+                        'Gift Information',
                         style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold),
                       ),
 

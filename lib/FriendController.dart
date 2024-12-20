@@ -48,4 +48,7 @@ class FriendsController {
 
     return f.GetNumberEvents(databaseee);
   }
+  Future<bool> CheckFriends(String Phone1,String Phone2) async {
+   return await Friend.CheckFriend(Phone1, Phone2);
+  }
 }

@@ -22,7 +22,7 @@ class GiftsPageF extends StatefulWidget {
 class _GiftsPageState extends State<GiftsPageF> {
   List<Gifts> giftList = [];
   final ImagePicker _picker = ImagePicker();
-
+  String _sortBy ='Category';
   @override
   void initState() {
     super.initState();
@@ -40,6 +40,15 @@ class _GiftsPageState extends State<GiftsPageF> {
       print('Error loading gifts: $e');
     }
   }
+  void _sortGifts() {
+    if (_sortBy == 'Price') {
+      giftList.sort((a, b) => a.price.compareTo(b.price)); // Sort by event name
+    } else if (_sortBy == 'Name') {
+      giftList.sort((a, b) => a.Name.compareTo(b.Name)); // Sort by event name
+    } else if (_sortBy == 'Category') {
+      giftList.sort((a, b) => a.Category.compareTo(b.Category)); // Sort by location or category
+    }
+  }
 
 
   @override
@@ -47,11 +56,30 @@ class _GiftsPageState extends State<GiftsPageF> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Gifts'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              setState(() {
+                _sortBy = value; // Update the sort criteria
+                _sortGifts(); // Sort events based on the selected criteria
+              });
+            },
+            itemBuilder: (BuildContext context) {
+              return {'Price', 'Name', 'Category'}
+                  .map((sortOption) => PopupMenuItem<String>(
+                value: sortOption,
+                child: Text(sortOption),
+              ))
+                  .toList();
+            },
+          ),
+        ],
       ),
       body: ListView.builder(
         itemCount: giftList.length,
         itemBuilder: (context, index) {
           return Card(
+            color: giftList[index].status ? Colors.green[100] : null, // Set card color to green if status is true
             child: ListTile(
               leading: giftList[index].img != null
                   ? Image.memory(

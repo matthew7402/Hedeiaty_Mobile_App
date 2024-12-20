@@ -18,6 +18,8 @@ class EventsPage extends StatefulWidget {
 
 class _EventsPageState extends State<EventsPage> {
   List<Events> eventList = [];
+  String _sortBy = 'Status'; // Default sort by status
+
   @override
   void initState() {
     super.initState();
@@ -35,6 +37,15 @@ class _EventsPageState extends State<EventsPage> {
     } catch (e) {
       // Handle errors appropriately
       print('Error loading events: $e');
+    }
+  }
+  void _sortEvents() {
+    if (_sortBy == 'Status') {
+      eventList.sort((a, b) => a.date.compareTo(b.date)); // Sort by date (status: upcoming/past)
+    } else if (_sortBy == 'Name') {
+      eventList.sort((a, b) => a.Name.compareTo(b.Name)); // Sort by event name
+    } else if (_sortBy == 'Category') {
+      eventList.sort((a, b) => a.location.compareTo(b.location)); // Sort by location or category
     }
   }
 
@@ -61,102 +72,100 @@ class _EventsPageState extends State<EventsPage> {
     DateTime date = index != null ? eventList[index].date : DateTime.now();
     String location = index != null ? eventList[index].location : '';
     String description = index != null ? eventList[index].description : '';
-    int userID = index != null ? eventList[index].userID : widget.f.id;
 
     TextEditingController nameController = TextEditingController(text: name);
     TextEditingController locationController = TextEditingController(text: location);
     TextEditingController descriptionController = TextEditingController(text: description);
-    TextEditingController userIDController = TextEditingController(text: userID.toString());
     TextEditingController dateController = TextEditingController(text: DateFormat('yyyy-MM-dd HH:mm').format(date));
 
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(index == null ? 'Add Event' : 'Edit Event'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(labelText: 'Event Name', hintText: 'Enter event name'),
-                ),
-                TextField(
-                  controller: locationController,
-                  decoration: InputDecoration(labelText: 'Location', hintText: 'Enter event location'),
-                ),
-                TextField(
-                  controller: descriptionController,
-                  decoration: InputDecoration(labelText: 'Description', hintText: 'Enter event description'),
-                ),
-                TextField(
-                  controller: userIDController,
-                  decoration: InputDecoration(labelText: 'User ID', hintText: 'Enter user ID'),
-                  keyboardType: TextInputType.number,
-                ),
-                TextField(
-                  controller: dateController,
-                  decoration: InputDecoration(labelText: 'Date & Time'),
-                  readOnly: true,
-                  onTap: () async {
-                    DateTime? pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: date,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2101),
-                    );
-                    
-                    if (pickedDate != null) {
-                      TimeOfDay? pickedTime = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.fromDateTime(date),
-                      );
-                      if (pickedTime != null) {
-                        setState(() {
-                          date = DateTime(
-                            pickedDate.year,
-                            pickedDate.month,
-                            pickedDate.day,
-                            pickedTime.hour,
-                            pickedTime.minute,
-                          );
-                          dateController.text = DateFormat('yyyy-MM-dd HH:mm').format(date);
-                        });
-                      }
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  String newName = nameController.text;
-                  String newLocation = locationController.text;
-                  String newDescription = descriptionController.text;
-                  int newUserID = int.tryParse(userIDController.text) ?? 0;
-                  DateTime newDate = DateTime.parse(dateController.text);
+        return SingleChildScrollView(
+          child: AlertDialog(
+            title: Text(index == null ? 'Add Event' : 'Edit Event'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    decoration: InputDecoration(labelText: 'Event Name', hintText: 'Enter event name'),
+                  ),
+                  TextField(
+                    controller: locationController,
+                    decoration: InputDecoration(labelText: 'Location', hintText: 'Enter event location'),
+                  ),
+                  TextField(
+                    controller: descriptionController,
+                    decoration: InputDecoration(labelText: 'Description', hintText: 'Enter event description'),
+                  ),
 
-                  if (index == null) {
-                    _addEvent(newName, newDate, newLocation, newDescription, newUserID);
-                  } else {
-                    _editEvent(index, newName, newDate, newLocation, newDescription, newUserID);
-                  }
-                });
-                Navigator.of(context).pop();
-              },
-              child: Text(index == null ? 'Add' : 'Update'),
+                  TextField(
+                    controller: dateController,
+                    decoration: InputDecoration(labelText: 'Date & Time'),
+                    readOnly: true,
+                    onTap: () async {
+                      DateTime? pickedDate = await showDatePicker(
+                        context: context,
+                        initialDate: date,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2101),
+                      );
+
+                      if (pickedDate != null) {
+                        TimeOfDay? pickedTime = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay.fromDateTime(date),
+                        );
+                        if (pickedTime != null) {
+                          setState(() {
+                            date = DateTime(
+                              pickedDate.year,
+                              pickedDate.month,
+                              pickedDate.day,
+                              pickedTime.hour,
+                              pickedTime.minute,
+                            );
+                            dateController.text = DateFormat('yyyy-MM-dd HH:mm').format(date);
+                          });
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('Cancel'),
-            ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    String newName = nameController.text;
+                    String newLocation = locationController.text;
+                    String newDescription = descriptionController.text;
+                    DateTime newDate = DateTime.parse(dateController.text);
+                    if(newName.isEmpty || newLocation.isEmpty || newDescription.isEmpty){
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("All fields, including a photo, are required")));
+                      return;
+                    }
+                    if (index == null) {
+                      _addEvent(newName, newDate, newLocation, newDescription, widget.f.id);
+                    } else {
+                      _editEvent(index, newName, newDate, newLocation, newDescription, widget.f.id);
+                    }
+                  });
+                  Navigator.of(context).pop();
+                },
+                child: Text(index == null ? 'Add' : 'Update'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('Cancel'),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -167,7 +176,26 @@ class _EventsPageState extends State<EventsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Events'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              setState(() {
+                _sortBy = value; // Update the sort criteria
+                _sortEvents(); // Sort events based on the selected criteria
+              });
+            },
+            itemBuilder: (BuildContext context) {
+              return {'Status', 'Name', 'Category'}
+                  .map((sortOption) => PopupMenuItem<String>(
+                value: sortOption,
+                child: Text(sortOption),
+              ))
+                  .toList();
+            },
+          ),
+        ],
       ),
+
       body: ListView.builder(
         itemCount: eventList.length,
         itemBuilder: (context, index) {

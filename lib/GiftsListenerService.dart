@@ -62,15 +62,17 @@ class GiftsListenerService {
 
         // Check if the 'status' field has changed to 1 (gift pledged)
             if (giftData.containsKey('status')) {
+              print("feeh ta3'ieer kois");
               final giftID = event.snapshot.key;
 
               final newStatus = giftData['status'] as int;
 
               // Get previous status from memory
-              final previousStatus = previousGiftStatuses[giftID] ?? -1;  // Default to -1 if not available
+              final previousStatus = previousGiftStatuses[giftID] ?? 0;  // Default to -1 if not available
 
               // Compare the current and previous statuses
               if (newStatus != previousStatus) {
+                print("feeh ta3'ieer kois awyyy");
                 final giftName = giftData['name'] ?? 'A gift';
                 if(newStatus==1)
                 // Trigger notification when the status of a gift is updated
