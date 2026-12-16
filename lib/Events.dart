@@ -7,6 +7,28 @@ class Events{
   String description;
   int userID;
   Events(this.id, this.Name,this.date,this.location,this.description,this.userID);
+
+  /// Builds an [Events] from a row of the local SQLite `Events` table.
+  ///
+  /// Dates are stored as `DateTime.toString()` text, which [DateTime.parse]
+  /// reads back.
+  factory Events.fromMap(Map<String, dynamic> row) {
+    return Events(
+      row['id'],
+      row['name'],
+      DateTime.parse(row['date']),
+      row['location'],
+      row['description'],
+      row['userID'],
+    );
+  }
+
+  /// "Past" once [date] is before [now] (the current time by default),
+  /// otherwise "Upcoming".
+  String statusLabel([DateTime? now]) {
+    return (now ?? DateTime.now()).isAfter(date) ? 'Past' : 'Upcoming';
+  }
+
   static Future<void> AddEvent(String Name, String Date, String location,String Description,int userID) async {
     final DatabaseClass database = DatabaseClass();
 
@@ -42,16 +64,7 @@ class Events{
       List<Map<String, dynamic>> results = await database.readData(sql);
 
       // Convert each result to an Events object
-      return results.map((row) {
-        return Events(
-          row['id'],
-          row['name'],
-          DateTime.parse(row['date']),
-          row['location'],
-          row['description'],
-          row['userID'],
-        );
-      }).toList();
+      return results.map((row) => Events.fromMap(row)).toList();
     } catch (e) {
       print('Error fetching eventssss: $e');
       return []; // Return an empty list in case of an error

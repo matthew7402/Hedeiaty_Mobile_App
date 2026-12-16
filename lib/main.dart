@@ -10,6 +10,7 @@ import 'Profile_page.dart';
 import 'Sign in.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
+import 'validators.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -97,22 +98,18 @@ class _MyHomePageState extends State<MyHomePage> {
               TextButton(
                 onPressed: () async {
                   if (number.isNotEmpty) {
-                    if (!number.startsWith('01')) {
+                    String? error = validateFriendPhone(
+                      number,
+                      ownPhone: widget.friend.phone,
+                      friendPhones: items.map((friend) => friend.phone),
+                    );
+                    if (error != null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Number must start with 01.')),
+                        SnackBar(content: Text(error)),
                       );
                       return; // Stop further processing
                     }
-                    bool alreadyFriend = items.any((friend) => friend.phone == number);
-                    if (widget.friend.phone == number) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Cannot add yourself.')),
-                      );
-                    } else if (alreadyFriend) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('This person is already your friend.')),
-                      );
-                    } else if(await widget.fc.CheckFriends(widget.friend.phone, number)){
+                    if(await widget.fc.CheckFriends(widget.friend.phone, number)){
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Friendship Added Successfully')),
                       );

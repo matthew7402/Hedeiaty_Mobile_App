@@ -5,6 +5,7 @@ import 'DatabaseClass.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'Friend.dart';
+import 'validators.dart';
 
 class UserFormPage extends StatefulWidget {
   @override
@@ -65,7 +66,7 @@ class _UserFormPageState extends State<UserFormPage> {
           );
           return;
         }
-        if (!phone.startsWith('01')) {
+        if (!isValidPhoneNumber(phone)) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Number must start with 01.')),
           );

@@ -11,6 +11,26 @@ class Gifts{
   int pledgerID;
   String img;
   Gifts(this.id,this.Name,this.description,this.Category,this.price,this.status,this.published,this.eventID,this.pledgerID,this.img);
+
+  /// Builds a [Gifts] from a row of the local SQLite `Gifts` table.
+  ///
+  /// SQLite has no boolean type, so `status` (pledged) and `published` are
+  /// stored as integers; only `1` maps to `true`.
+  factory Gifts.fromMap(Map<String, dynamic> row) {
+    return Gifts(
+      row['id'],
+      row['name'],
+      row['description'],
+      row['category'],
+      row['price'],
+      row['status'] == 1,
+      row['published'] == 1,
+      row['eventID'],
+      row['pledgedID'],
+      row['img'],
+    );
+  }
+
   static Future<void> AddGift(String Name, String Description, String category,int price,bool status,bool published,int eventID,int pledgerID, String img) async {
     final DatabaseClass database = DatabaseClass();
     final FirebaseSync firebaseSync =FirebaseSync();
@@ -46,20 +66,7 @@ class Gifts{
       List<Map<String, dynamic>> results = await database.readData(sql);
 
       // Convert each result to a Gifts object
-      return results.map((row) {
-        return Gifts(
-            row['id'],
-            row['name'],
-            row['description'],
-            row['category'],
-            row['price'],
-            row['status'] == 1,
-            row['published'] ==1,
-            row['eventID'],
-            row['pledgedID'],
-            row['img']
-        );
-      }).toList();
+      return results.map((row) => Gifts.fromMap(row)).toList();
     } catch (e) {
       print('Error fetching Giftsss: $e');
       return []; // Return an empty list in case of an error
@@ -75,20 +82,7 @@ class Gifts{
       List<Map<String, dynamic>> results = await database.readData(sql);
 
       // Convert each result to a Gifts object
-      return results.map((row) {
-        return Gifts(
-            row['id'],
-            row['name'],
-            row['description'],
-            row['category'],
-            row['price'],
-            row['status'] == 1,
-            row['published'] ==1,
-            row['eventID'],
-            row['pledgedID'],
-            row['img']
-        );
-      }).toList();
+      return results.map((row) => Gifts.fromMap(row)).toList();
     } catch (e) {
       print('Error fetching Giftsss: $e');
       return []; // Return an empty list in case of an error

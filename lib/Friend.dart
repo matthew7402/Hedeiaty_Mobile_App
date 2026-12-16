@@ -13,23 +13,27 @@ class Friend {
   //int expectedEvents;
 
   Friend(this.id,this.name, this.preferences,this.phone,this.encodedImage);
+
+  /// Builds a [Friend] from a row of the local SQLite `User` table, whose
+  /// columns are upper-case.
+  factory Friend.fromMap(Map<String, dynamic> row) {
+    return Friend(
+      row['ID'],
+      row['NAME'],
+      row['PREFERENCES'],
+      row['PHONENUMBER'],
+      row['IMAGE'],
+    );
+  }
+
   static Future<Friend?> CreateByID(int id, DatabaseClass database) async {
     String sql = '''SELECT * FROM User WHERE ID = $id ''';
 
     List<Map<String, dynamic>> result = await database.readData(sql);
 
     if (result.isNotEmpty) {
-      // Extract data for the first row
-      Map<String, dynamic> row = result.first;
-
-      // Create and return a Friend object
-      return Friend(
-        row['ID'],
-        row['NAME'],
-        row['PREFERENCES'],
-        row['PHONENUMBER'],
-        row['IMAGE'],
-      );
+      // Create a Friend object from the first row
+      return Friend.fromMap(result.first);
     } else {
       // If no user is found, return null
       return null;

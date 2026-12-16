@@ -205,7 +205,7 @@ class _EventsPageState extends State<EventsPage> {
                 MaterialPageRoute(builder: (context) => GiftsPage(e: eventList[index],)),
               );
             }, child: Text(eventList[index].Name ),),),
-            subtitle: Text( '${DateTime.now().isAfter(eventList[index].date) ? "Past" : "Upcoming"} - ''${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)}'),
+            subtitle: Text( '${eventList[index].statusLabel()} - ''${eventList[index].location} - ${DateFormat('yyyy-MM-dd HH:mm').format(eventList[index].date)}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
