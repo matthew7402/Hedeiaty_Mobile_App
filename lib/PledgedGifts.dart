@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
 import 'Gifts.dart';
-import 'GiftDetailsF.dart';
+import 'GiftdetailsF.dart';
 import 'GiftsController.dart';
 class Pledgedgifts extends StatefulWidget {
   Pledgedgifts({super.key, required this.friend});
