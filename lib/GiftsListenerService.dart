@@ -2,11 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'NotificationService.dart';
-import 'DatabaseClass.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
-import 'package:firebase_database/firebase_database.dart';
 
 class GiftsListenerService {
   final FirebaseAuth _auth = FirebaseAuth.instance;

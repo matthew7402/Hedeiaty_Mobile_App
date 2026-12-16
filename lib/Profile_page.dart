@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'DatabaseClass.dart';
 import 'Friend.dart';
 import 'PledgedGifts.dart';
 
 class ProfilePage extends StatefulWidget {
   ProfilePage({super.key, required this.friend});
-  Friend friend;
+  final Friend friend;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();

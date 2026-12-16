@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Import the intl package
 import 'package:project/EventsController.dart';
 import 'package:project/Gift_page.dart';
-import 'package:project/Gifts.dart';
-import 'dart:convert';
 import 'Events.dart';
 import 'Friend.dart';
-import 'DatabaseClass.dart';
 class EventsPage extends StatefulWidget {
   EventsPage({required this.f});
-  @override
-  Friend f;
-  EventsController eventsController=EventsController();
+  final Friend f;
+  final EventsController eventsController=EventsController();
 
+  @override
   _EventsPageState createState() => _EventsPageState();
 }
 

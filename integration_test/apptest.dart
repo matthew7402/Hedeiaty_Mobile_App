@@ -16,7 +16,6 @@ void main() {
     // Initialize NotificationService and Firebase
     //await NotificationService.initialize();
     await Firebase.initializeApp();
-    DatabaseClass db =DatabaseClass();
     FirebaseSync fb=FirebaseSync();
     await fb.syncFirebaseToLocal();
     // Run the app

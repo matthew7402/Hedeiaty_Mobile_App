@@ -1,22 +1,19 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'DatabaseClass.dart';
 import 'Friend.dart';
 import 'Gifts.dart';
 import 'GiftdetailsF.dart';
 import 'GiftsController.dart';
 class Pledgedgifts extends StatefulWidget {
   Pledgedgifts({super.key, required this.friend});
-  Friend friend;
-  GiftsController gg=GiftsController();
+  final Friend friend;
+  final GiftsController gg=GiftsController();
 
   @override
   State<Pledgedgifts> createState() => _PledgedgiftsState();
 }
 
 class _PledgedgiftsState extends State<Pledgedgifts> {
-  @override
   List<Gifts> giftList = [];
 
   @override
@@ -50,14 +47,12 @@ class _PledgedgiftsState extends State<Pledgedgifts> {
         itemBuilder: (context, index) {
           return Card(
             child: ListTile(
-              leading: giftList[index].img != null
-                  ? Image.memory(
-                base64Decode(giftList[index].img!),
+              leading: Image.memory(
+                base64Decode(giftList[index].img),
                 width: 50,
                 height: 50,
                 fit: BoxFit.cover,
-              )
-                  : Icon(Icons.image_not_supported),
+              ),
               title: TextButton(onPressed: () { Navigator.push(
                 context,
                 MaterialPageRoute(

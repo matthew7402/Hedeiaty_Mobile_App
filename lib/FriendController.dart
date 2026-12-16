@@ -26,20 +26,9 @@ class FriendsController {
   Future<void> addFriendship(int id1,String number) async {
     DatabaseClass databaseee=DatabaseClass();
 
-    int? id2 = await Friend.GetByPhone(number, databaseee);
+    int id2 = await Friend.GetByPhone(number, databaseee);
 
-    if (id2 != null) {
-      await Friend.AddFriend(id1, id2, databaseee);
-
-      // Fetch the new list of friends after adding the friend
-      //Friend? newFriend = await Friend.CreateByID(id2, databaseee);
-
-      //if (newFriend != null) {
-      //  setState(() {
-      //    items.add(newFriend); // Update the list
-     //   });
-     // }
-    }
+    await Friend.AddFriend(id1, id2, databaseee);
 
 
   }

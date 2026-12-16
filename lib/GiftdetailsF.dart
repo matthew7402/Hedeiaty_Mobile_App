@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'DatabaseClass.dart';
 import 'Gifts.dart';
 import 'Friend.dart';
 
 class GiftdetailsF extends StatefulWidget {
   GiftdetailsF({super.key, required this.gift, required this.User});
-  Gifts gift;
-  Friend User;
+  final Gifts gift;
+  final Friend User;
 
   @override
   State<GiftdetailsF> createState() => _GiftDetailsState();

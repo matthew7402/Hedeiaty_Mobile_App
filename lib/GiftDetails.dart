@@ -1,19 +1,16 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'DatabaseClass.dart';
 import 'Gifts.dart';
 
 class Giftdetails extends StatefulWidget {
   Giftdetails({super.key, required this.gift});
-  Gifts gift;
+  final Gifts gift;
 
   @override
   State<Giftdetails> createState() => _GiftDetailsState();
 }
 
 class _GiftDetailsState extends State<Giftdetails> {
-  final ImagePicker _picker = ImagePicker();
 
 
   // Function to pick an image from the gallery

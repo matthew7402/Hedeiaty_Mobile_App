@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'GiftdetailsF.dart';
 import 'Events.dart';
 import 'Gift_page_f.dart'; // Import your EventDetailPage
 import 'Friend.dart';
 import 'EventsController.dart';
-import 'Gift_page_f.dart';
 class EventsPageF extends StatefulWidget {
   EventsPageF({required this.f,required this.User});
-  EventsController Ev=EventsController();
-  Friend f;
-  Friend User;
+  final EventsController Ev=EventsController();
+  final Friend f;
+  final Friend User;
   @override
   _EventsPageState createState() => _EventsPageState();
 }

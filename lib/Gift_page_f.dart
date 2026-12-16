@@ -1,19 +1,15 @@
 import 'dart:convert'; // For Base64 encoding/decoding
-import 'dart:io'; // For File operations
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart'; // For picking images
-import 'package:project/GiftDetails.dart';
 import 'GiftdetailsF.dart';
 import 'Gifts.dart'; // Import the Gifts class
 import 'Events.dart';
-import 'GiftDetails.dart';
 import 'GiftsController.dart';
 import 'Friend.dart';
 class GiftsPageF extends StatefulWidget {
   GiftsPageF({required this.e ,required this.User});
-  Events e;
-  GiftsController GG=GiftsController();
-  Friend User;
+  final Events e;
+  final GiftsController GG=GiftsController();
+  final Friend User;
   
   @override
   _GiftsPageState createState() => _GiftsPageState();
@@ -21,7 +17,6 @@ class GiftsPageF extends StatefulWidget {
 
 class _GiftsPageState extends State<GiftsPageF> {
   List<Gifts> giftList = [];
-  final ImagePicker _picker = ImagePicker();
   String _sortBy ='Category';
   @override
   void initState() {
@@ -81,14 +76,12 @@ class _GiftsPageState extends State<GiftsPageF> {
           return Card(
             color: giftList[index].status ? Colors.green[100] : null, // Set card color to green if status is true
             child: ListTile(
-              leading: giftList[index].img != null
-                  ? Image.memory(
-                base64Decode(giftList[index].img!),
+              leading: Image.memory(
+                base64Decode(giftList[index].img),
                 width: 50,
                 height: 50,
                 fit: BoxFit.cover,
-              )
-                  : Icon(Icons.image_not_supported),
+              ),
               title: TextButton(onPressed: () { Navigator.push(
                 context,
                 MaterialPageRoute(

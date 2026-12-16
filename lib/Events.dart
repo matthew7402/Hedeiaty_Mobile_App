@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'DatabaseClass.dart';
 class Events{
   int id;

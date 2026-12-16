@@ -76,8 +76,8 @@ class DatabaseClass{
   Future<List<Map<String, dynamic>>> readData(String SQL) async {
     //final FirebaseSync firebaseSync = FirebaseSync();
     //await firebaseSync.syncFirebaseToLocal();
-    Database? mydata = await Mydatabase;
-    var response = await mydata!.rawQuery(SQL);
+    Database mydata = await Mydatabase;
+    var response = await mydata.rawQuery(SQL);
     print ("ANA HENAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA WEL RAD");
     print (response);
     if (response.isNotEmpty) {
@@ -87,8 +87,8 @@ class DatabaseClass{
     return response;
   }
   insertData(String SQL) async {
-    Database? mydata = await Mydatabase;
-    int response = await mydata!.rawInsert(SQL);
+    Database mydata = await Mydatabase;
+    int response = await mydata.rawInsert(SQL);
     //final FirebaseSync firebaseSync = FirebaseSync();
     //await firebaseSync.syncLocalToFirebase();
     print(response);
@@ -101,10 +101,10 @@ class DatabaseClass{
     required String phone,
     required String encodedImage,
   }) async {
-    Database? mydata = await Mydatabase;
+    Database mydata = await Mydatabase;
     print ("ENCODEDDDD $encodedImage ");
     // Using parameterized query to insert data safely
-    int id = await mydata!.insert(
+    int id = await mydata.insert(
       'User',
       {
         'ID' : firebaseUID,
@@ -119,15 +119,15 @@ class DatabaseClass{
     return id; // Return the ID of the inserted record
   }
   updateData(String SQL) async {
-    Database? mydata = await Mydatabase;
-    int response = await mydata!.rawUpdate(SQL);
+    Database mydata = await Mydatabase;
+    int response = await mydata.rawUpdate(SQL);
     //final FirebaseSync firebaseSync = FirebaseSync();
     //await firebaseSync.syncLocalToFirebase();
     return response;
   }
   deleteData(String SQL) async {
-    Database? mydata = await Mydatabase;
-    int response = await mydata!.rawDelete(SQL);
+    Database mydata = await Mydatabase;
+    int response = await mydata.rawDelete(SQL);
     //final FirebaseSync firebaseSync = FirebaseSync();
     //await firebaseSync.syncLocalToFirebase();
     return response;
@@ -146,10 +146,10 @@ class DatabaseClass{
     }
   }
   Future<List<Map<String, dynamic>>> getAllData(String tableName) async {
-    Database? db = await Mydatabase;
+    Database db = await Mydatabase;
 
     // Query all records from the specified table
-    List<Map<String, dynamic>> result = await db!.query(tableName);
+    List<Map<String, dynamic>> result = await db.query(tableName);
     print("Data fetched from table: $tableName");
     //print(result[1]);
 //print("el data 5elset");
@@ -264,7 +264,6 @@ class FirebaseSync {
         if (value is List) {
           for (var user in value) {
             if (user != null && user is Map<dynamic, dynamic>) {
-              var userData = Map<String, dynamic>.from(user); // Ensure proper typing
               String sql ='''
       INSERT OR REPLACE INTO User (ID, NAME, PREFERENCES, PHONENUMBER, IMAGE)
       VALUES (${user['ID']}, '${user['NAME']}', '${user['PREFERENCES']}', 

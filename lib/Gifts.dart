@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'DatabaseClass.dart';
 class Gifts{
   int id;
@@ -110,8 +109,8 @@ class Gifts{
       status = $status, 
       published = $published,
       eventID = $eventID, 
-      pledgedID = ${pledgerID ?? 'NULL'}, 
-      img = '${img ?? ''}'
+      pledgedID = $pledgerID, 
+      img = '$img'
     WHERE id = $id;
   ''';
 

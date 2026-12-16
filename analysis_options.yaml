@@ -9,6 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  exclude:
+    # Unused `flutter create -t plugin` scaffold with its own pubspec. It is
+    # not a dependency of the app, and its packages are never resolved here.
+    - my_integration_plugin/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

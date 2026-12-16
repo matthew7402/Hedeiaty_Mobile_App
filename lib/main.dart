@@ -3,12 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:project/FriendController.dart';
-import 'Gift_page.dart';
 import 'NotificationService.dart';
 import 'event_page.dart';
 import 'event_page_f.dart';
 import 'Profile_page.dart';
-import 'SignUp.dart';
 import 'Sign in.dart';
 import 'DatabaseClass.dart';
 import 'Friend.dart';
@@ -29,8 +27,8 @@ void main() async {
 
 class MyHomePage extends StatefulWidget {
   MyHomePage({super.key, required this.friend});
-  Friend friend;
-  FriendsController fc = FriendsController();
+  final Friend friend;
+  final FriendsController fc = FriendsController();
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
