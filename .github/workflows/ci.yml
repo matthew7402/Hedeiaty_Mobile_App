@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # pubspec.yaml requires Dart ^3.5.3, and pubspec.lock was resolved
+          # against the Flutter 3.24 SDK packages.
+          flutter-version: 3.24.5
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        # Only test/ is checked. Running the formatter over lib/ would
+        # rewrite nearly every file in the app.
+        run: dart format --output=none --set-exit-if-changed test
+
+      - name: Analyze
+        # Errors and warnings fail the build. Infos are style lints
+        # (naming, const constructors, print) and are reported only.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit tests
+        run: flutter test
